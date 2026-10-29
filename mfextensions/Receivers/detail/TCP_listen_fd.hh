@@ -8,6 +8,8 @@
 // $RCSfile: .emacs.gnu,v $
 // rev="$Revision: 1.30 $$Date: 2016/03/01 14:27:27 $";
 
+#include "TRACE/trace.h"
+
 #include <arpa/inet.h>   // inet_aton
 #include <errno.h>       // errno
 #include <netdb.h>       // gethostbyname
@@ -16,7 +18,6 @@
 #include <stdlib.h>      // exit
 #include <strings.h>     // bzero
 #include <sys/socket.h>  // inet_aton, socket, bind, listen, accept
-#include "trace.h"
 
 /**
  * \file TCP_listen_fd.hh
@@ -52,13 +53,13 @@ int TCP_listen_fd(int port, int rcvbuf)
 		return (2);
 	}
 
-	bzero((char *)&sin, sizeof(sin));
+	memset(&sin, 0, sizeof(sin));
 	sin.sin_family = AF_INET;
 	sin.sin_port = htons(port);
 	sin.sin_addr.s_addr = INADDR_ANY;
 
 	// printf( "bind..." );fflush(stdout);
-	sts = bind(listener_fd, reinterpret_cast<struct sockaddr *>(&sin), sizeof(sin));
+	sts = bind(listener_fd, reinterpret_cast<struct sockaddr *>(&sin), sizeof(sin)); // NOLINT
 	if (sts == -1)
 	{
 		TLOG(TLVL_ERROR) << "Could not bind socket! Exiting with code 3!";

@@ -1,3 +1,11 @@
+#include "mfextensions/Binaries/mvdlg.hh"
+
+#define TRACE_NAME "MessageViewer"
+#include "TRACE/trace.h"
+
+#include "cetlib/filepath_maker.h"
+#include "fhiclcpp/ParameterSet.h"
+
 #include <QMenu>
 #include <QMessageBox>
 #include <QProgressDialog>
@@ -5,24 +13,15 @@
 #include <QtGui>
 #include <utility>
 
-#include "cetlib/filepath_maker.h"
-#include "fhiclcpp/ParameterSet.h"
-
-#include "mfextensions/Binaries/mvdlg.hh"
-
 #if GCC_VERSION >= 701000 || defined(__clang__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
 #endif
 
-#define TRACE_NAME "MessageViewer"
-#include "TRACE/trace.h"
 
 #if GCC_VERSION >= 701000 || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
-
-#include "mvdlg.hh"
 
 // replace the ${..} part in the filename with env variable
 // throw if the env does not exist
@@ -351,7 +350,7 @@ void msgViewerDlg::onNewMsg(msg_ptr_t const& msg)
 				// std::lock_guard<std::mutex> lk(filter_mutex_);
 				msgFilters_[d].msgs.push_back(msg);
 			}
-			if ((int)d == tabWidget->currentIndex())
+			if (static_cast<int>(d) == tabWidget->currentIndex())
 				displayMsg(msg, d);
 		}
 	}
@@ -423,7 +422,7 @@ void msgViewerDlg::trim_msg_pool()
 			}
 		}
 
-		if ((int)d == tabWidget->currentIndex())
+		if (static_cast<int>(d) == tabWidget->currentIndex())
 		{
 			if (maxDeletedMsgs > 0 && msgFilters_[d].nDisplayedDeletedMsgs > static_cast<int>(maxDeletedMsgs))
 			{
@@ -787,7 +786,7 @@ void msgViewerDlg::setFilter()
 
 	// Add the tab and populate it
 
-	auto newTabTitle = QString("Filter ") + QString::number(++nFilters);
+	auto newTabTitle = QString("Filter ") + QString::number(++nFilters); // NOLINT(runtime/increment_decrement)
 	auto newTab = new QWidget();
 
 	auto txtDisplay = new QPlainTextEdit(newTab);
@@ -818,7 +817,7 @@ void msgViewerDlg::setFilter()
 	tabWidget->setCurrentIndex(tabWidget->count() - 1);
 
 	displayMsgs(msgFilters_.size() - 1);
-}
+} // NOLINT(readability/fn_size)
 
 void msgViewerDlg::pause()
 {
@@ -1095,7 +1094,7 @@ void msgViewerDlg::tabCloseRequested(int tabIndex)
 
 	auto widget = tabWidget->widget(tabIndex);
 	tabWidget->removeTab(tabIndex);
-	delete widget;
+	delete widget; // NOLINT
 
 	msgFilters_.erase(msgFilters_.begin() + tabIndex);
 }

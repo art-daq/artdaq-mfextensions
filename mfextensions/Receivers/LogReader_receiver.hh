@@ -1,15 +1,14 @@
 #ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_LOGREADER_RECEIVER_HH_
 #define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_LOGREADER_RECEIVER_HH_
 
-#include <fstream>
-#include <string>
+#include "mfextensions/Receivers/MVReceiver.hh"
 
 #include "fhiclcpp/fwd.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 
 #include <boost/regex.hpp>
-
-#include "mfextensions/Receivers/MVReceiver.hh"
+#include <fstream>
+#include <string>
 
 namespace mfviewer {
 /// <summary>

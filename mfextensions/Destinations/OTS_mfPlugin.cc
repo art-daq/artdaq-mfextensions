@@ -1,7 +1,11 @@
+#include "mfextensions/Receivers/detail/TCPConnect.hh"
+
+#define TRACE_NAME "OTS_mfPlugin"
+#include "TRACE/trace.h"
+
 #include "cetlib/PluginTypeDeducer.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-
 #include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
@@ -17,12 +21,6 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
-#include "mfextensions/Receivers/detail/TCPConnect.hh"
-
-#define TRACE_NAME "OTS_mfPlugin"
-#include "TRACE/trace.h"
-
-// Boost includes
 #include <boost/algorithm/string.hpp>
 
 namespace mfplugins {
@@ -55,12 +53,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELOTS Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELOTS</param>
-	ELOTS(Parameters const& pset);
+	explicit ELOTS(Parameters const& pset);
 
 	/**
 	 * \brief Fill the "Prefix" portion of the message
@@ -120,7 +117,7 @@ ELOTS::ELOTS(Parameters const& pset)
 	if (host != nullptr)
 	{
 		// ip address from hostname if the entry exists in /etc/hosts
-		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT
 		hostaddr_ = ip;
 	}
 	else
@@ -214,7 +211,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 			oss << *cp;
 			continue;
 		}
-		if (*++cp == '\0')  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		if (*++cp == '\0')  // NOLINT
 		{                   // inc pas '%' and check if end
 			// ending '%' gets printed
 			oss << *cp;
@@ -249,7 +246,9 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 					{
 						// make sure to remove a part that ends with '/'
 						cp += filename_delimit_.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-						while (*cp && *cp != '/') ++cp;
+						while (*cp && *cp != '/') {
+							++cp;
+						}
 						++cp;  // increment past '/'
 						oss << cp;
 					}
@@ -326,7 +325,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 		}
 		oss << ossstr;
 	}
-}
+} // NOLINT(readability/fn_size)
 
 //======================================================================
 // Message filler ( overriddes ELdestination::fillUsrMsg )
@@ -340,7 +339,7 @@ void ELOTS::fillUsrMsg(std::ostringstream& oss __attribute__((__unused__)),
 //======================================================================
 // Message router ( overriddes ELdestination::routePayload )
 //======================================================================
-void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; }
+void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; } // NOLINT(runtime/output_format)
 }  // end namespace mfplugins
 //======================================================================
 //
@@ -348,11 +347,8 @@ void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
+extern "C" {
+	 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELOTS>(pset);
 }

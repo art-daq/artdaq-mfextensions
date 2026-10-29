@@ -4,21 +4,20 @@
 // Wrapped mf message type to be used by msgviewer for
 // the purpose of fast processing
 
+#include "messagefacility/Utilities/ELseverityLevel.h"
+
 #include <QtCore/QString>
 #include <QtGui/QColor>
-
 #include <list>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
-
 #include <sys/time.h>
-#include "messagefacility/Utilities/ELseverityLevel.h"
 
 namespace mf {
 class ErrorObj;
-}
+} // namespace mf
 
 /// <summary>
 /// Severity codes enumeration for internal use

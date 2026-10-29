@@ -97,7 +97,7 @@ public:
 	create_instance(std::string const& func_name);
 
 private:
-	ma_function_factory(){};
+	ma_function_factory(){}
 
 	static gen_map_t&
 	get_map()
@@ -120,7 +120,7 @@ struct ma_function_maker
 
 // -------------------------------------------------
 // Macro for registering the custom function
-
+// NOLINTNEXTLINE
 #define REG_MA_FUNCTION(func_name, class_name)                 \
 	ma_function*                                               \
 	    class_name##_maker_func() { return new class_name(); } \

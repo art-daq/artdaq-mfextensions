@@ -5,7 +5,7 @@
 #include "mfextensions/Extensions/throttle.hh"
 #include "mfextensions/Receivers/ReceiverManager.hh"
 #include "mfextensions/Receivers/qt_mf_msg.hh"
-#include "ui_msgviewerdlgui.h"
+#include "ui_msgviewerdlgui.h" // NOLINT(build/include)
 
 #include <QtCore/QMutex>
 #include <QtCore/QTimer>
@@ -19,7 +19,7 @@
 
 namespace fhicl {
 class ParameterSet;
-}
+} // namespace fhicl
 
 /// <summary>
 /// Message Viewer Dialog Window
@@ -34,7 +34,7 @@ public:
 	 * \param conf Configuration filename (fhicl document)
 	 * \param parent Parent Qt window
 	 */
-	msgViewerDlg(std::string const& conf, QDialog* parent = nullptr);
+	explicit msgViewerDlg(std::string const& conf, QDialog* parent = nullptr);
 
 	virtual ~msgViewerDlg();
 
@@ -133,7 +133,6 @@ private:
 
 	//---------------------------------------------------------------------------
 
-private:
 	bool paused;
 	bool shortMode_;
 

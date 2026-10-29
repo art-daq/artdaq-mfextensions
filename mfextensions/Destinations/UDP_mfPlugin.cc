@@ -1,7 +1,11 @@
+#include "mfextensions/Receivers/detail/TCPConnect.hh"
+
+#define TRACE_NAME "UDP_mfPlugin"
+#include "TRACE/trace.h"
+
 #include "cetlib/PluginTypeDeducer.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-
 #include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
@@ -18,12 +22,6 @@
 #include <iostream>
 #include <memory>
 #include <mutex>
-#include "mfextensions/Receivers/detail/TCPConnect.hh"
-
-#define TRACE_NAME "UDP_mfPlugin"
-#include "TRACE/trace.h"
-
-// Boost includes
 #include <boost/algorithm/string.hpp>
 
 namespace mfplugins {
@@ -73,12 +71,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELUDP Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELUDP</param>
-	ELUDP(Parameters const& pset);
+	explicit ELUDP(Parameters const& pset);
 
 	/**
 	 * \brief Fill the "Prefix" portion of the message
@@ -155,7 +152,7 @@ ELUDP::ELUDP(Parameters const& pset)
 	if (host != nullptr)
 	{
 		// ip address from hostname if the entry exists in /etc/hosts
-		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT
 		hostaddr_ = ip;
 	}
 	else
@@ -212,7 +209,7 @@ ELUDP::ELUDP(Parameters const& pset)
 		std::string exe;
 		std::ostringstream pid_ostr;
 		pid_ostr << "/proc/" << pid_ << "/exe";
-		exe = realpath(pid_ostr.str().c_str(), NULL);
+		exe = realpath(pid_ostr.str().c_str(), NULL); // NOLINT
 
 		size_t end = exe.find('\0');
 		size_t start = exe.find_last_of('/', end);
@@ -322,7 +319,7 @@ void ELUDP::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 	std::replace(module.begin(), module.end(), '|', '!');
 
 	oss << format_.timestamp(msg.timestamp()) << "|";  // timestamp
-	oss << std::to_string(++seqNum_) << "|";           // sequence number
+	oss << std::to_string(++seqNum_) << "|";           // NOLINT(runtime/increment_decrement) sequence number
 	oss << hostname_ << "|";                           // host name
 	oss << hostaddr_ << "|";                           // host address
 	oss << xid.severity().getName() << "|";            // severity
@@ -349,7 +346,9 @@ void ELUDP::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 		{
 			// make sure to remove a part that ends with '/'
 			cp += filename_delimit_.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-			while (*cp && *cp != '/') ++cp;
+			while (*cp && *cp != '/') {
+				++cp;
+			}
 			++cp;  // increment past '/'
 			oss << cp;
 		}
@@ -425,11 +424,7 @@ void ELUDP::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELUDP>(pset);

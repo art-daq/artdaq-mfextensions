@@ -49,12 +49,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELTRACE Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELTRACE</param>
-	ELTRACE(Parameters const& pset);
+	explicit ELTRACE(Parameters const& pset);
 
 	/**
 	 * \brief Fill the "Prefix" portion of the message
@@ -175,11 +174,7 @@ void ELTRACE::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELTRACE>(pset);

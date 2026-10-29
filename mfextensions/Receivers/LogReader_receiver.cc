@@ -1,7 +1,8 @@
 #include "mfextensions/Receivers/LogReader_receiver.hh"
-#include <iostream>
 #include "mfextensions/Receivers/ReceiverMacros.hh"
 
+#include <ctime>
+#include <iostream>
 #include <memory>
 
 mfviewer::LogReader::LogReader(const fhicl::ParameterSet& pset)
@@ -9,7 +10,7 @@ mfviewer::LogReader::LogReader(const fhicl::ParameterSet& pset)
 //, metadata_2
 //  ( "([^\\s]*)\\s([^\\s]*)\\s([^\\s]*)\\s(([^\\s]*)\\s)?([^:]*):(\\d*)" )
 {
-	std::cout << "LogReader_receiver Constructor" << std::endl;
+	std::cout << "LogReader_receiver Constructor" << std::endl; // NOLINT(runtime/output_format)
 	this->setObjectName("viewer Log");
 }
 
@@ -19,7 +20,7 @@ mfviewer::LogReader::~LogReader()
 	{
 		log_.close();
 	}
-	catch (...)
+	catch (...) // NOLINT
 	{
 		// IGNORED
 	}
@@ -54,7 +55,7 @@ void mfviewer::LogReader::run()
 
 			if (msgFound)
 			{
-				std::cout << "Message found, emitting!" << std::endl;
+				std::cout << "Message found, emitting!" << std::endl; // NOLINT(runtime/output_format)
 				emit NewMessage(read_next());
 				++counter_;
 			}
@@ -68,11 +69,8 @@ void mfviewer::LogReader::run()
 		// sleep(1);
 	}
 
-	std::cout << "LogReader_receiver shutting down!" << std::endl;
+	std::cout << "LogReader_receiver shutting down!" << std::endl; // NOLINT(runtime/output_format)
 }
-
-#include <ctime>
-#include <iostream>
 
 msg_ptr_t mfviewer::LogReader::read_next()
 {
@@ -88,11 +86,11 @@ msg_ptr_t mfviewer::LogReader::read_next()
 	if (boost::regex_search(line, what_, metadata_1))
 	{
 #if 0
-		std::cout << ">> " << std::string(what_[1].first, what_[1].second) << "\n";
-		std::cout << ">> " << std::string(what_[2].first, what_[2].second) << "\n";
-		std::cout << ">> " << std::string(what_[3].first, what_[3].second) << "\n";
-		std::cout << ">> " << std::string(what_[4].first, what_[4].second) << "\n";
-		std::cout << ">> " << std::string(what_[5].first, what_[5].second) << "\n";
+		std::cout << ">> " << std::string(what_[1].first, what_[1].second) << "\n"; // NOLINT(runtime/output_format)
+		std::cout << ">> " << std::string(what_[2].first, what_[2].second) << "\n"; // NOLINT(runtime/output_format)
+		std::cout << ">> " << std::string(what_[3].first, what_[3].second) << "\n"; // NOLINT(runtime/output_format)
+		std::cout << ">> " << std::string(what_[4].first, what_[4].second) << "\n"; // NOLINT(runtime/output_format)
+		std::cout << ">> " << std::string(what_[5].first, what_[5].second) << "\n"; // NOLINT(runtime/output_format)
 #endif
 
 		std::string value = std::string(what_[1].first, what_[1].second);

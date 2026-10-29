@@ -177,7 +177,6 @@ private:
 	bool match_body();
 	bool match_test();
 
-private:
 	// condition description
 	std::string description_;
 

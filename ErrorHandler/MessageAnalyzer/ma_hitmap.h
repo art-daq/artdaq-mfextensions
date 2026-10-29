@@ -26,8 +26,8 @@ public:
 
 	bool event(size_t src, size_t tgt, time_t t);
 
-	const static std::string global_s;
-	const static std::string global_t;
+	static const std::string global_s;
+	static const std::string global_t;
 
 	// reset to ground state
 	void reset();
@@ -65,7 +65,7 @@ public:
 
 private:
 	// increment size when the hitmap is resized
-	const static size_t cap_increment;
+	static const size_t cap_increment;
 
 	idx_t src_idx;
 	idx_t tgt_idx;

@@ -1,25 +1,21 @@
 #ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_DETAIL_TCPCONNECT_HH_
 #define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_DETAIL_TCPCONNECT_HH_
+
+#include "TRACE/trace.h"
+
 #include <arpa/inet.h>  // inet_aton
 #include <netdb.h>      // gethostbyname
-#include <netinet/in.h>
 #include <netinet/in.h>  // struct sockaddr_in
-#include <netinet/in.h>  // inet_aton
 #include <sys/socket.h>  // socket, bind, listen, accept
-#include <sys/socket.h>  // inet_aton
 #include <sys/types.h>   // socket, bind, listen, accept
 #include <unistd.h>      // close
 #include <cstdio>        // printf
 #include <cstdlib>       // exit
 #include <cstring>       // bzero
-
 #include <ifaddrs.h>
 #include <linux/if_link.h>
-
 #include <regex>
 #include <string>
-
-#include "TRACE/trace.h"
 
 // This file (TCPConnect.hh) was created by Ron Rechenmacher <ron@fnal.gov> on
 // Sep 15, 2016. "TERMS AND CONDITIONS" governing this file are in the README
@@ -42,7 +38,7 @@
 inline int ResolveHost(char const* host_in, in_addr& addr)
 {
 	std::string host;
-	struct hostent* hostent_sp;
+	struct hostent* hostent_sp = nullptr;
 	std::cmatch mm;
 	//  Note: the regex expression used by regex_match has an implied ^ and $
 	//        at the beginning and end respectively.
@@ -76,7 +72,7 @@ inline int ResolveHost(char const* host_in, in_addr& addr)
 			perror("gethostbyname");
 			return (-1);
 		}
-		addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic,cppcoreguidelines-pro-type-reinterpret-cast)
+		addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT
 	}
 	return 0;
 }
@@ -119,7 +115,7 @@ inline int GetInterfaceForNetwork(char const* host_in, in_addr& addr)
 	{
 		in_addr desired_host;
 		inet_aton(host.c_str(), &desired_host);
-		struct ifaddrs *ifaddr, *ifa;
+		struct ifaddrs *ifaddr, *ifa; // NOLINT
 
 		if (getifaddrs(&ifaddr) == -1)
 		{
@@ -169,7 +165,7 @@ inline int GetInterfaceForNetwork(char const* host_in, in_addr& addr)
 			perror("gethostbyname");
 			return (-1);
 		}
-		addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT
 	}
 	return sts;
 }
@@ -183,21 +179,21 @@ inline int GetInterfaceForNetwork(char const* host_in, in_addr& addr)
  */
 inline int ResolveHost(char const* host_in, int dflt_port, sockaddr_in& sin)
 {
-	int port;
+	int port = 0;
 	std::string host;
-	struct hostent* hostent_sp;
+	struct hostent* hostent_sp = nullptr;
 	std::cmatch mm;
 	//  Note: the regex expression used by regex_match has an implied ^ and $
 	//        at the beginning and end respectively.
 	if (regex_match(host_in, mm, std::regex("([^:]+):(\\d+)")))
 	{
 		host = mm[1].str();
-		port = strtoul(mm[2].str().c_str(), nullptr, 0);
+		port = strtoul(mm[2].str().c_str(), nullptr, 0); // NOLINT
 	}
 	else if (regex_match(host_in, mm, std::regex(":{0,1}(\\d+)")))
 	{
 		host = std::string("127.0.0.1");
-		port = strtoul(mm[1].str().c_str(), nullptr, 0);
+		port = strtoul(mm[1].str().c_str(), nullptr, 0); // NOLINT
 	}
 	else if (regex_match(host_in, mm, std::regex("([^:]+):{0,1}")))
 	{
@@ -227,7 +223,7 @@ inline int ResolveHost(char const* host_in, int dflt_port, sockaddr_in& sin)
 			perror("gethostbyname");
 			return (-1);
 		}
-		sin.sin_addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		sin.sin_addr = *reinterpret_cast<struct in_addr*>(hostent_sp->h_addr_list[0]);  // NOLINT
 	}
 	return 0;
 }

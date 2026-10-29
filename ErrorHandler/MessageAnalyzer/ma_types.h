@@ -8,9 +8,10 @@
  *
  */
 
-// includes from ups
-#include <messagefacility/MessageLogger/MessageLogger.h>
 #include "mfextensions/Receivers/qt_mf_msg.hh"  // sev_code_t
+
+#include <TRACE/trace.h>
+#include <messagefacility/MessageLogger/MessageLogger.h>
 
 #include <boost/multi_array.hpp>
 
@@ -21,8 +22,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-
-#include <TRACE/trace.h>
 #include <utility>
 
 namespace novadaq {

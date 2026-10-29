@@ -25,7 +25,7 @@ typedef fhicl::ParameterSet pset_t;
 class ma_action
 {
 public:
-	ma_action(ma_rule const *rule, pset_t const &pset = pset_t())
+	explicit ma_action(ma_rule const *rule, pset_t const &pset = pset_t())
 	    : parent_rule(*rule), parameter(pset) {}
 	virtual ~ma_action() {}
 
@@ -54,7 +54,7 @@ public:
 	create_instance(std::string const &act_name, ma_rule const *rule, pset_t const &pset);
 
 private:
-	ma_action_factory(){};
+	ma_action_factory(){}
 
 	static gen_map_t &
 	get_map()
@@ -78,6 +78,7 @@ struct ma_action_maker
 // -------------------------------------------------
 // Macro for registering the custom function
 
+// NOLINTNEXTLINE
 #define REG_MA_ACTION(act_name, class_name)                                     \
 	ma_action *                                                                 \
 	    class_name##_maker_func(ma_rule const *r, fhicl::ParameterSet const &p) \

@@ -16,7 +16,7 @@ qt_mf_msg::qt_mf_msg(const std::string& hostname, const std::string& category, c
     , cat_(QString(category.c_str()))
     , app_(QString((application + " (" + std::to_string(pid) + ")").c_str()))
     , time_(time)
-    , seq_(++sequence)
+    , seq_(++sequence) // NOLINT
     , msg_("")
     , application_(QString(application.c_str()).toHtmlEscaped())
     , pid_(QString::number(pid)) {}

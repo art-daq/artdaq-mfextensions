@@ -9,7 +9,7 @@
 
 namespace fhicl {
 class ParameterSet;
-}
+} // namespace fhicl
 
 namespace novadaq {
 namespace errorhandler {
@@ -20,7 +20,7 @@ class qt_rule_engine : public QObject
 
 public:
 	// c'tor
-	qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = 0);
+	explicit qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = 0);
 
 	// d'tor
 	~qt_rule_engine();
@@ -171,7 +171,6 @@ private:
 	void new_alarm(std::string const &rule_name, std::string const &msg);
 	void cond_match(std::string const &cond_name);
 
-private:
 	ma_rule_engine engine;
 };
 

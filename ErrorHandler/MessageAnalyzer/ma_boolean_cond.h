@@ -33,7 +33,7 @@ public:
 	// c'tor
 	ma_boolean_cond()
 	    : cond_type(COND)
-	    , cond_arg(cond_arg_t(cond_idx_t(NULL, 0), NONE))
+	    , cond_arg(cond_arg_t(cond_idx_t(nullptr, 0), NONE))
 	    , op(CO_L)
 	    , rhv_b(false)
 	    , rhv_d(0.0)
