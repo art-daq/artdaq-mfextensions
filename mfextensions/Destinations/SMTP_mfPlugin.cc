@@ -1,9 +1,11 @@
+#include "mfextensions/Destinations/detail/curl_send_message.h"
+
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
 #include "fhiclcpp/types/Sequence.h"
 #include "fhiclcpp/types/TableFragment.h"
-
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -14,6 +16,7 @@
 #include <ifaddrs.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <QtCore/QString>
 #include <algorithm>
 #include <atomic>
 #include <boost/thread.hpp>
@@ -22,10 +25,6 @@
 #include <random>
 #include <regex>
 #include <string>
-
-#include <QtCore/QString>
-#include "cetlib/compiler_macros.h"
-#include "mfextensions/Destinations/detail/curl_send_message.h"
 
 namespace mfplugins {
 using mf::ELseverityLevel;
@@ -94,12 +93,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELSMTP Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELSMTP</param>
-	ELSMTP(Parameters const& pset);
+	explicit ELSMTP(Parameters const& pset);
 
 	~ELSMTP()
 	{
@@ -112,7 +110,7 @@ public:
 	 * \param o Stringstream object containing message data
 	 * \param msg MessageFacility object containing header information
 	 */
-	virtual void routePayload(const std::ostringstream& o, const ErrorObj& msg) override;
+	void routePayload(const std::ostringstream& o, const ErrorObj& msg) override;
 
 private:
 	void send_message_();
@@ -130,7 +128,7 @@ private:
 	std::vector<std::string> message_filter_regexes_;
 
 	// Message information
-	long pid_;
+	pid_t pid_;
 	std::string hostname_;
 	std::string hostaddr_;
 	std::string app_;
@@ -164,7 +162,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
     , message_prefix_(pset().messageHeader())
     , message_required_regexes_(pset().messageRequiredRegexes())
     , message_filter_regexes_(pset().messageFilterRegexes())
-    , pid_(static_cast<long>(getpid()))
+    , pid_(getpid())
     , use_ssl_(pset().useSmtps())
     , username_(pset().user())
     , password_(pset().pw())
@@ -207,7 +205,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				if (ifa->ifa_addr->sa_family == AF_INET)
 				{
 					// a valid IPv4 addres
-					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr;
+					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr;  // NOLINT
 					char addressBuffer[INET_ADDRSTRLEN];
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
@@ -216,7 +214,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				else if (ifa->ifa_addr->sa_family == AF_INET6)
 				{
 					// a valid IPv6 address
-					tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr;
+					tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr;  // NOLINT
 					char addressBuffer[INET6_ADDRSTRLEN];
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
@@ -235,7 +233,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 	std::string exe;
 	std::ostringstream pid_ostr;
 	pid_ostr << "/proc/" << pid_ << "/exe";
-	exe = realpath(pid_ostr.str().c_str(), NULL);
+	exe = realpath(pid_ostr.str().c_str(), NULL);  // NOLINT
 
 	size_t end = exe.find('\0');
 	size_t start = exe.find_last_of('/', end);
@@ -450,11 +448,7 @@ std::string ELSMTP::dateTimeNow_()
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string&, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELSMTP>(pset);

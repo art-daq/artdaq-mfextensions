@@ -1,8 +1,10 @@
+#define TRACE_NAME "Kafka_mfPlugin"
+#include "TRACE/trace.h"
+
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-
-#include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -12,9 +14,6 @@
 #include <librdkafka/rdkafkacpp.h>
 #include <chrono>
 #include <fstream>
-
-#define TRACE_NAME "Kafka_mfPlugin"
-#include "trace.h"
 
 namespace mfplugins {
 using mf::ErrorObj;
@@ -44,12 +43,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELKafka Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELKafka</param>
-	ELKafka(Parameters const& pset);
+	explicit ELKafka(Parameters const& pset);
 
 	/**
 	 * \brief Serialize a MessageFacility message to the output
@@ -160,11 +158,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELKafka>(pset);

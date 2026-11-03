@@ -38,7 +38,6 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELFriendly Constructor
 	/// </summary>
@@ -209,7 +208,7 @@ void ELFriendly::fillUsrMsg(std::ostringstream& oss, ErrorObj const& msg)
 		else
 		{
 			// Emit if <FILENAME> and <LINE> are meaningful
-			emitToken(oss, *it++);
+			emitToken(oss, *it++);  // NOLINT
 		}
 	}
 
@@ -249,11 +248,7 @@ void ELFriendly::fillSuffix(std::ostringstream& oss, ErrorObj const& /*msg*/)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
-#endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELFriendly>(pset);
