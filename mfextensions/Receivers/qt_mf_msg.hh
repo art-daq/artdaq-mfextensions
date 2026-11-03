@@ -6,6 +6,7 @@
 
 #include "messagefacility/Utilities/ELseverityLevel.h"
 
+#include <sys/time.h>
 #include <QtCore/QString>
 #include <QtGui/QColor>
 #include <list>
@@ -13,11 +14,10 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <sys/time.h>
 
 namespace mf {
 class ErrorObj;
-} // namespace mf
+}  // namespace mf
 
 /// <summary>
 /// Severity codes enumeration for internal use

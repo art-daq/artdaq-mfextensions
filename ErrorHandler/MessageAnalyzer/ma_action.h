@@ -54,7 +54,7 @@ public:
 	create_instance(std::string const &act_name, ma_rule const *rule, pset_t const &pset);
 
 private:
-	ma_action_factory(){}
+	ma_action_factory() {}
 
 	static gen_map_t &
 	get_map()

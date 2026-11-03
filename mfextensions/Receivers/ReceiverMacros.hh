@@ -3,8 +3,8 @@
 
 #include "mfextensions/Receivers/MVReceiver.hh"
 
-#include "fhiclcpp/fwd.h"
 #include "cetlib/compiler_macros.h"
+#include "fhiclcpp/fwd.h"
 
 #include <memory>
 

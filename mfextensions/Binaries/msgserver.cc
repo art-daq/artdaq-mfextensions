@@ -1,8 +1,8 @@
 #include "mfextensions/Receivers/ReceiverManager.hh"
 
+#include "fhiclcpp/ParameterSet.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/Utilities/ErrorObj.h"
-#include "fhiclcpp/ParameterSet.h"
 
 #include <boost/program_options.hpp>
 #include <iostream>

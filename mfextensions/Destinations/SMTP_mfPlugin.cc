@@ -1,10 +1,10 @@
 #include "mfextensions/Destinations/detail/curl_send_message.h"
 
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
 #include "fhiclcpp/types/Sequence.h"
-#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/types/TableFragment.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
@@ -16,6 +16,7 @@
 #include <ifaddrs.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <QtCore/QString>
 #include <algorithm>
 #include <atomic>
 #include <boost/thread.hpp>
@@ -24,7 +25,6 @@
 #include <random>
 #include <regex>
 #include <string>
-#include <QtCore/QString>
 
 namespace mfplugins {
 using mf::ELseverityLevel;
@@ -205,7 +205,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				if (ifa->ifa_addr->sa_family == AF_INET)
 				{
 					// a valid IPv4 addres
-					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr; // NOLINT
+					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr;  // NOLINT
 					char addressBuffer[INET_ADDRSTRLEN];
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
@@ -214,7 +214,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				else if (ifa->ifa_addr->sa_family == AF_INET6)
 				{
 					// a valid IPv6 address
-					tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr; // NOLINT
+					tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr;  // NOLINT
 					char addressBuffer[INET6_ADDRSTRLEN];
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
@@ -233,7 +233,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 	std::string exe;
 	std::ostringstream pid_ostr;
 	pid_ostr << "/proc/" << pid_ << "/exe";
-	exe = realpath(pid_ostr.str().c_str(), NULL); // NOLINT
+	exe = realpath(pid_ostr.str().c_str(), NULL);  // NOLINT
 
 	size_t end = exe.find('\0');
 	size_t start = exe.find_last_of('/', end);

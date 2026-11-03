@@ -147,7 +147,7 @@ void ELMultiFileOutput::flush()
 //
 //======================================================================
 
- extern "C" {
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELMultiFileOutput>(pset);

@@ -4,9 +4,9 @@
 #include "TRACE/trace.h"
 
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-#include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -18,11 +18,11 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <algorithm>
+#include <boost/algorithm/string.hpp>
 #include <fstream>
 #include <iostream>
 #include <memory>
 #include <mutex>
-#include <boost/algorithm/string.hpp>
 
 namespace mfplugins {
 using mf::ErrorObj;
@@ -346,7 +346,8 @@ void ELUDP::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 		{
 			// make sure to remove a part that ends with '/'
 			cp += filename_delimit_.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-			while (*cp && *cp != '/') {
+			while (*cp && *cp != '/')
+			{
 				++cp;
 			}
 			++cp;  // increment past '/'

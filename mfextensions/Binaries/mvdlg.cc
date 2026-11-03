@@ -18,7 +18,6 @@
 #pragma GCC diagnostic ignored "-Wimplicit-fallthrough"
 #endif
 
-
 #if GCC_VERSION >= 701000 || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -786,7 +785,7 @@ void msgViewerDlg::setFilter()
 
 	// Add the tab and populate it
 
-	auto newTabTitle = QString("Filter ") + QString::number(++nFilters); // NOLINT(runtime/increment_decrement)
+	auto newTabTitle = QString("Filter ") + QString::number(++nFilters);  // NOLINT(runtime/increment_decrement)
 	auto newTab = new QWidget();
 
 	auto txtDisplay = new QPlainTextEdit(newTab);
@@ -817,7 +816,7 @@ void msgViewerDlg::setFilter()
 	tabWidget->setCurrentIndex(tabWidget->count() - 1);
 
 	displayMsgs(msgFilters_.size() - 1);
-} // NOLINT(readability/fn_size)
+}  // NOLINT(readability/fn_size)
 
 void msgViewerDlg::pause()
 {
@@ -1094,7 +1093,7 @@ void msgViewerDlg::tabCloseRequested(int tabIndex)
 
 	auto widget = tabWidget->widget(tabIndex);
 	tabWidget->removeTab(tabIndex);
-	delete widget; // NOLINT
+	delete widget;  // NOLINT
 
 	msgFilters_.erase(msgFilters_.begin() + tabIndex);
 }

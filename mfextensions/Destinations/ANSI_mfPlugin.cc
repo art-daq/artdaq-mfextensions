@@ -1,10 +1,10 @@
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
 #include "messagefacility/Utilities/exception.h"
-#include "cetlib/compiler_macros.h"
 
 #include <iostream>
 
@@ -98,15 +98,15 @@ void ELANSI::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 		case mf::ELseverityLevel::ELsev_success:
 		case mf::ELseverityLevel::ELsev_zeroSeverity:
 		case mf::ELseverityLevel::ELsev_unspecified:
-			std::cout << debugColor_; // NOLINT(runtime/output_format)
+			std::cout << debugColor_;  // NOLINT(runtime/output_format)
 			break;
 
 		case mf::ELseverityLevel::ELsev_info:
-			std::cout << infoColor_; // NOLINT(runtime/output_format)
+			std::cout << infoColor_;  // NOLINT(runtime/output_format)
 			break;
 
 		case mf::ELseverityLevel::ELsev_warning:
-			std::cout << warningColor_; // NOLINT(runtime/output_format)
+			std::cout << warningColor_;  // NOLINT(runtime/output_format)
 			break;
 
 		case mf::ELseverityLevel::ELsev_error:
@@ -114,20 +114,20 @@ void ELANSI::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 		case mf::ELseverityLevel::ELsev_highestSeverity:
 			if (bellError_)
 			{
-				std::cout << "\007"; // NOLINT(runtime/output_format)
+				std::cout << "\007";  // NOLINT(runtime/output_format)
 			}
 			if (blinkError_)
 			{
-				std::cout << "\033[5m"; // NOLINT(runtime/output_format)
+				std::cout << "\033[5m";  // NOLINT(runtime/output_format)
 			}
-			std::cout << errorColor_; // NOLINT(runtime/output_format)
+			std::cout << errorColor_;  // NOLINT(runtime/output_format)
 			break;
 
 		default:
 			break;
 	}
-	std::cout << oss.str(); // NOLINT(runtime/output_format)
-	std::cout << "\033[0m" << std::endl; // NOLINT(runtime/output_format)
+	std::cout << oss.str();               // NOLINT(runtime/output_format)
+	std::cout << "\033[0m" << std::endl;  // NOLINT(runtime/output_format)
 }
 }  // end namespace mfplugins
 

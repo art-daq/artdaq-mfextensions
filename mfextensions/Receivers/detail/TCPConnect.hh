@@ -4,7 +4,9 @@
 #include "TRACE/trace.h"
 
 #include <arpa/inet.h>  // inet_aton
-#include <netdb.h>      // gethostbyname
+#include <ifaddrs.h>
+#include <linux/if_link.h>
+#include <netdb.h>       // gethostbyname
 #include <netinet/in.h>  // struct sockaddr_in
 #include <sys/socket.h>  // socket, bind, listen, accept
 #include <sys/types.h>   // socket, bind, listen, accept
@@ -12,8 +14,6 @@
 #include <cstdio>        // printf
 #include <cstdlib>       // exit
 #include <cstring>       // bzero
-#include <ifaddrs.h>
-#include <linux/if_link.h>
 #include <regex>
 #include <string>
 
@@ -115,7 +115,7 @@ inline int GetInterfaceForNetwork(char const* host_in, in_addr& addr)
 	{
 		in_addr desired_host;
 		inet_aton(host.c_str(), &desired_host);
-		struct ifaddrs *ifaddr, *ifa; // NOLINT
+		struct ifaddrs *ifaddr, *ifa;  // NOLINT
 
 		if (getifaddrs(&ifaddr) == -1)
 		{
@@ -188,12 +188,12 @@ inline int ResolveHost(char const* host_in, int dflt_port, sockaddr_in& sin)
 	if (regex_match(host_in, mm, std::regex("([^:]+):(\\d+)")))
 	{
 		host = mm[1].str();
-		port = strtoul(mm[2].str().c_str(), nullptr, 0); // NOLINT
+		port = strtoul(mm[2].str().c_str(), nullptr, 0);  // NOLINT
 	}
 	else if (regex_match(host_in, mm, std::regex(":{0,1}(\\d+)")))
 	{
 		host = std::string("127.0.0.1");
-		port = strtoul(mm[1].str().c_str(), nullptr, 0); // NOLINT
+		port = strtoul(mm[1].str().c_str(), nullptr, 0);  // NOLINT
 	}
 	else if (regex_match(host_in, mm, std::regex("([^:]+):{0,1}")))
 	{

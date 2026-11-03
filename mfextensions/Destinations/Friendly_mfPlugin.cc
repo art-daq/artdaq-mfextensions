@@ -208,7 +208,7 @@ void ELFriendly::fillUsrMsg(std::ostringstream& oss, ErrorObj const& msg)
 		else
 		{
 			// Emit if <FILENAME> and <LINE> are meaningful
-			emitToken(oss, *it++); // NOLINT
+			emitToken(oss, *it++);  // NOLINT
 		}
 	}
 

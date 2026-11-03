@@ -5,7 +5,7 @@
 #include "mfextensions/Extensions/throttle.hh"
 #include "mfextensions/Receivers/ReceiverManager.hh"
 #include "mfextensions/Receivers/qt_mf_msg.hh"
-#include "ui_msgviewerdlgui.h" // NOLINT(build/include)
+#include "ui_msgviewerdlgui.h"  // NOLINT(build/include)
 
 #include <QtCore/QMutex>
 #include <QtCore/QTimer>
@@ -19,7 +19,7 @@
 
 namespace fhicl {
 class ParameterSet;
-} // namespace fhicl
+}  // namespace fhicl
 
 /// <summary>
 /// Message Viewer Dialog Window

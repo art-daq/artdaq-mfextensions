@@ -10,7 +10,7 @@ mfviewer::LogReader::LogReader(const fhicl::ParameterSet& pset)
 //, metadata_2
 //  ( "([^\\s]*)\\s([^\\s]*)\\s([^\\s]*)\\s(([^\\s]*)\\s)?([^:]*):(\\d*)" )
 {
-	std::cout << "LogReader_receiver Constructor" << std::endl; // NOLINT(runtime/output_format)
+	std::cout << "LogReader_receiver Constructor" << std::endl;  // NOLINT(runtime/output_format)
 	this->setObjectName("viewer Log");
 }
 
@@ -20,7 +20,7 @@ mfviewer::LogReader::~LogReader()
 	{
 		log_.close();
 	}
-	catch (...) // NOLINT
+	catch (...)  // NOLINT
 	{
 		// IGNORED
 	}
@@ -55,7 +55,7 @@ void mfviewer::LogReader::run()
 
 			if (msgFound)
 			{
-				std::cout << "Message found, emitting!" << std::endl; // NOLINT(runtime/output_format)
+				std::cout << "Message found, emitting!" << std::endl;  // NOLINT(runtime/output_format)
 				emit NewMessage(read_next());
 				++counter_;
 			}
@@ -69,7 +69,7 @@ void mfviewer::LogReader::run()
 		// sleep(1);
 	}
 
-	std::cout << "LogReader_receiver shutting down!" << std::endl; // NOLINT(runtime/output_format)
+	std::cout << "LogReader_receiver shutting down!" << std::endl;  // NOLINT(runtime/output_format)
 }
 
 msg_ptr_t mfviewer::LogReader::read_next()

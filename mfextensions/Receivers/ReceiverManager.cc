@@ -25,9 +25,9 @@ mfviewer::ReceiverManager::ReceiverManager(const fhicl::ParameterSet& pset)
 			connect(rcvr.get(), SIGNAL(NewMessage(msg_ptr_t)), this, SLOT(onNewMessage(msg_ptr_t)));
 			receivers_.push_back(std::move(rcvr));
 		}
-		catch (...) // NOLINT
+		catch (...)  // NOLINT
 		{
-			std::cerr << "ReceiverManager: Unable to load receiver plugin with name " << name << " and plugin type " // NOLINT(runtime/output_format)
+			std::cerr << "ReceiverManager: Unable to load receiver plugin with name " << name << " and plugin type "  // NOLINT(runtime/output_format)
 			          << pluginType << std::endl;
 		}
 	}

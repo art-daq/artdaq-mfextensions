@@ -9,7 +9,7 @@
 
 namespace fhicl {
 class ParameterSet;
-} // namespace fhicl
+}  // namespace fhicl
 
 namespace novadaq {
 namespace errorhandler {

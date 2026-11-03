@@ -4,9 +4,9 @@
 #include "TRACE/trace.h"
 
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-#include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -18,10 +18,10 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <algorithm>
+#include <boost/algorithm/string.hpp>
 #include <fstream>
 #include <iostream>
 #include <memory>
-#include <boost/algorithm/string.hpp>
 
 namespace mfplugins {
 using mf::ErrorObj;
@@ -246,7 +246,8 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 					{
 						// make sure to remove a part that ends with '/'
 						cp += filename_delimit_.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-						while (*cp && *cp != '/') {
+						while (*cp && *cp != '/')
+						{
 							++cp;
 						}
 						++cp;  // increment past '/'
@@ -325,7 +326,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 		}
 		oss << ossstr;
 	}
-} // NOLINT(readability/fn_size)
+}  // NOLINT(readability/fn_size)
 
 //======================================================================
 // Message filler ( overriddes ELdestination::fillUsrMsg )
@@ -339,7 +340,7 @@ void ELOTS::fillUsrMsg(std::ostringstream& oss __attribute__((__unused__)),
 //======================================================================
 // Message router ( overriddes ELdestination::routePayload )
 //======================================================================
-void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; } // NOLINT(runtime/output_format)
+void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; }  // NOLINT(runtime/output_format)
 }  // end namespace mfplugins
 //======================================================================
 //
@@ -348,7 +349,7 @@ void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/)
 //======================================================================
 
 extern "C" {
-	 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
+auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELOTS>(pset);
 }

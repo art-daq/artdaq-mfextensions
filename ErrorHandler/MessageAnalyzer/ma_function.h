@@ -97,7 +97,7 @@ public:
 	create_instance(std::string const& func_name);
 
 private:
-	ma_function_factory(){}
+	ma_function_factory() {}
 
 	static gen_map_t&
 	get_map()
