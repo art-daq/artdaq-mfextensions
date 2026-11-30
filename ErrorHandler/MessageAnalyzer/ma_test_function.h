@@ -71,10 +71,10 @@ struct ma_test_function_maker
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#define REG_MA_TEST_FUNCTION(func_name, class_name)            \
-	ma_test_function*                                          \
-	    class_name##_maker_func() { return new class_name(); } \
-	ma_test_function_maker                                     \
+#define REG_MA_TEST_FUNCTION(func_name, class_name)        \
+	ma_test_function*                                      \
+	class_name##_maker_func() { return new class_name(); } \
+	ma_test_function_maker                                 \
 	    class_name##_maker_func_global_var(#func_name, class_name##_maker_func);
 
 #endif
