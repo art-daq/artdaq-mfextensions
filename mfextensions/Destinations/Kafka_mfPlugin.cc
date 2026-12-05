@@ -16,6 +16,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
+#include <map>
 #include <utility>
 #include <vector>
 
@@ -75,7 +76,7 @@ public:
 	~ELKafka() override;
 
 private:
-	std::string makeJSON(const ErrorObj& msg, size_t dropped) const;
+	std::string makeJSON(const ErrorObj& msg, size_t dropped, size_t repeats) const;
 	static std::string escapeJSON(const std::string& str);
 	static std::string readProcessName();
 
@@ -90,6 +91,19 @@ private:
 	size_t max_records_per_10s_;
 	time_t rate_window_start_ = 0;
 	size_t rate_window_count_ = 0, rate_window_dropped_ = 0, last_window_dropped_ = 0;
+
+	/// Repeats of one message: the first few in a time window are sent, the rest are counted and
+	/// the count is sent as "repeats" with the next one that is sent (JSON format only)
+	struct Repeat_t
+	{
+		time_t window_start = 0;
+		size_t sent = 0;        ///< in this window
+		size_t suppressed = 0;  ///< since the last one sent
+	};
+	std::map<std::string, Repeat_t> repeats_;
+	static constexpr time_t repeat_window_s_ = 60;
+	static constexpr size_t repeat_max_per_window_ = 3;
+	static constexpr size_t repeat_max_keys_ = 2000;
 };
 
 // END DECLARATION
@@ -256,7 +270,7 @@ std::string ELKafka::readProcessName()
 	return name;
 }
 
-std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
+std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeats) const
 {
 	const auto& xid = msg.xid();
 	auto text = msg.fullText();
@@ -295,6 +309,7 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
 	     << ",\"line\":\"" << msg.lineNumber() << "\""
 	     << ",\"pid\":" << xid.pid()
 	     << ",\"time_us\":" << msg.timestamp().tv_usec
+	     << ",\"repeats\":" << repeats
 	     << ",\"dropped\":" << dropped
 	     << ",\"message\":\"" << escapeJSON(text) << "\"}";
 	return json.str();
@@ -307,6 +322,44 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 	auto topic = kafka_topic_.empty() ? xid.id() : kafka_topic_;
 
 	auto key = kafka_key_;
+
+	// Send only the first few repeats of one message per time window, e.g. a warning that a module
+	// prints for every event. Messages are the same if they come from the same place in the code
+	// (category, file and line), or else have the same text when the numbers are left out.
+	size_t repeats = 0;
+	if (json_format_)
+	{
+		std::string repeat_key = xid.id() + "|" + msg.filename() + ":" + std::to_string(msg.lineNumber());
+		if (msg.filename().empty())
+		{
+			auto text = msg.fullText().substr(0, 100);
+			for (auto& c : text)
+			{
+				if (c >= '0' && c <= '9') c = '#';
+			}
+			repeat_key += "|" + text;
+		}
+
+		time_t now = time(nullptr);
+		if (repeats_.size() > repeat_max_keys_)
+		{
+			repeats_.clear();  // bound the memory, the counts of suppressed repeats are lost
+		}
+		auto& repeat = repeats_[repeat_key];
+		if (now - repeat.window_start >= repeat_window_s_)
+		{
+			repeat.window_start = now;
+			repeat.sent = 0;
+		}
+		if (repeat.sent >= repeat_max_per_window_)
+		{
+			++repeat.suppressed;
+			return;
+		}
+		++repeat.sent;
+		repeats = repeat.suppressed;
+		repeat.suppressed = 0;
+	}
 
 	// limit the message rate, e.g. during an error storm
 	size_t dropped = 0;
@@ -330,7 +383,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 		last_window_dropped_ = 0;
 	}
 
-	std::string binary = json_format_ ? makeJSON(msg, dropped) : oss.str();
+	std::string binary = json_format_ ? makeJSON(msg, dropped, repeats) : oss.str();
 	uint64_t timestamp_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 
 	//      RdKafka::Producer::RK_MSG_COPY to be investigated
