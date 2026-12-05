@@ -295,7 +295,7 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 
 	// The application name is not a name if the process set it up with a directory, as ots does (".-<host>-0"),
 	// then use the process name. The module is "Early" unless art is running a module, then leave it out.
-	// An art process started by an artdaq process (e.g. an EventBuilder) sets its application name to "art";
+	// An art process started by an artdaq process (e.g. an EventBuilder) has no application name, or "art";
 	// then put the name of that artdaq process in front (e.g. "EvBCrv01-art"), from the environment
 	// that artdaq::SharedMemoryEventManager sets for its art processes.
 	std::string application = xid.application();
@@ -303,7 +303,7 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 	{
 		application = process_name_;
 	}
-	else if (!artdaq_application_name_.empty() && application.find(artdaq_application_name_) == std::string::npos)
+	if (!artdaq_application_name_.empty() && application.find(artdaq_application_name_) == std::string::npos)
 	{
 		application = artdaq_application_name_ + "-" + application;
 	}
