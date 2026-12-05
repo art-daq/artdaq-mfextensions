@@ -11,6 +11,7 @@
 
 // C/C++ includes
 #include <librdkafka/rdkafkacpp.h>
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -55,6 +56,8 @@ public:
 		fhicl::Sequence<std::string> kafka_fields = fhicl::Sequence<std::string>{fhicl::Name{"kafka_fields"}, fhicl::Comment{"\"name=value\" strings added to every JSON message, e.g. to identify the DAQ instance"}, std::vector<std::string>()};
 		/// "kafka_max_records_per_10s" (Default: 0): Maximum number of messages sent per 10 seconds (0 is no limit). The next message sent gives the number dropped
 		fhicl::Atom<size_t> kafka_max_records_per_10s = fhicl::Atom<size_t>{fhicl::Name{"kafka_max_records_per_10s"}, fhicl::Comment{"Maximum number of messages sent per 10 seconds (0 is no limit). The next message sent gives the number dropped"}, 0};
+		/// "kafka_exclude_categories" (Default: []): Messages of these categories are not sent, e.g. example messages that a process prints at startup
+		fhicl::Sequence<std::string> kafka_exclude_categories = fhicl::Sequence<std::string>{fhicl::Name{"kafka_exclude_categories"}, fhicl::Comment{"Messages of these categories are not sent"}, std::vector<std::string>()};
 	};
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
@@ -90,6 +93,7 @@ private:
 	std::string partition_;
 	std::string process_name_ = readProcessName();  ///< "<executable>" or "<executable>-<port>", used when the application name is not set
 	std::string artdaq_application_name_ = getenv("ARTDAQ_APPLICATION_NAME") != nullptr ? getenv("ARTDAQ_APPLICATION_NAME") : "";  ///< set by an artdaq process for its art processes
+	std::vector<std::string> exclude_categories_;
 	size_t max_records_per_10s_;
 	time_t rate_window_start_ = 0;
 	size_t rate_window_count_ = 0, rate_window_dropped_ = 0, last_window_dropped_ = 0;
@@ -121,6 +125,7 @@ ELKafka::ELKafka(Parameters const& pset)
     , kafka_key_(pset().kafka_key())
     , kafka_topic_(pset().kafka_topic())
     , json_format_(pset().kafka_format() == "json")
+    , exclude_categories_(pset().kafka_exclude_categories())
     , max_records_per_10s_(pset().kafka_max_records_per_10s())
 {
 	if (pset().kafka_format() != "json" && pset().kafka_format() != "text")
@@ -348,6 +353,10 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 {
 	const auto& xid = msg.xid();
+	if (std::find(exclude_categories_.begin(), exclude_categories_.end(), xid.id()) != exclude_categories_.end())
+	{
+		return;
+	}
 	// get the topic
 	auto topic = kafka_topic_.empty() ? xid.id() : kafka_topic_;
 
