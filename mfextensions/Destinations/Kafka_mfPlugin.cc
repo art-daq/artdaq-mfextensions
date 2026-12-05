@@ -1,6 +1,7 @@
 #include "cetlib/PluginTypeDeducer.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
+#include "fhiclcpp/types/Sequence.h"
 
 #include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
@@ -11,7 +12,12 @@
 // C/C++ includes
 #include <librdkafka/rdkafkacpp.h>
 #include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
 #include <fstream>
+#include <utility>
+#include <vector>
 
 #define TRACE_NAME "Kafka_mfPlugin"
 #include "trace.h"
@@ -40,6 +46,14 @@ public:
 		fhicl::Atom<std::string> kafka_server = fhicl::Atom<std::string>{fhicl::Name{"kafka_server"}, fhicl::Comment{"Address of the Kafka service"}, "localhost:30092"};
 		/// "kafka_client" (Default: Application name from /proc/<pid>/cmdline): Name of this Kafka client
 		fhicl::Atom<std::string> kafka_client = fhicl::Atom<std::string>{fhicl::Name{"kafka_client"}, fhicl::Comment{"Name of this Kafka client"}, ""};
+		/// "kafka_topic" (Default: ""): Kafka topic for all messages. If empty, the topic is the message category (id)
+		fhicl::Atom<std::string> kafka_topic = fhicl::Atom<std::string>{fhicl::Name{"kafka_topic"}, fhicl::Comment{"Kafka topic for all messages. If empty, the topic is the message category (id)"}, ""};
+		/// "kafka_format" (Default: "text"): "text" sends the formatted message; "json" sends one JSON object per message
+		fhicl::Atom<std::string> kafka_format = fhicl::Atom<std::string>{fhicl::Name{"kafka_format"}, fhicl::Comment{"\"text\" sends the formatted message; \"json\" sends one JSON object per message"}, "text"};
+		/// "kafka_fields" (Default: []): "name=value" strings added to every JSON message, e.g. to identify the DAQ instance
+		fhicl::Sequence<std::string> kafka_fields = fhicl::Sequence<std::string>{fhicl::Name{"kafka_fields"}, fhicl::Comment{"\"name=value\" strings added to every JSON message, e.g. to identify the DAQ instance"}, std::vector<std::string>()};
+		/// "kafka_max_records_per_10s" (Default: 0): Maximum number of messages sent per 10 seconds (0 is no limit). The next message sent gives the number dropped
+		fhicl::Atom<size_t> kafka_max_records_per_10s = fhicl::Atom<size_t>{fhicl::Name{"kafka_max_records_per_10s"}, fhicl::Comment{"Maximum number of messages sent per 10 seconds (0 is no limit). The next message sent gives the number dropped"}, 0};
 	};
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
@@ -58,10 +72,22 @@ public:
 	 */
 	void routePayload(const std::ostringstream& o, const ErrorObj& e) override;
 
+	~ELKafka() override;
+
 private:
+	std::string makeJSON(const ErrorObj& msg, size_t dropped) const;
+	static std::string escapeJSON(const std::string& str);
+
 	// Parameters
 	std::unique_ptr<RdKafka::Producer> kafka_producer_;
 	std::string kafka_key_;
+	std::string kafka_topic_;
+	bool json_format_;
+	std::vector<std::pair<std::string, std::string>> json_fields_;
+	std::string partition_;
+	size_t max_records_per_10s_;
+	time_t rate_window_start_ = 0;
+	size_t rate_window_count_ = 0, rate_window_dropped_ = 0, last_window_dropped_ = 0;
 };
 
 // END DECLARATION
@@ -75,7 +101,33 @@ private:
 ELKafka::ELKafka(Parameters const& pset)
     : ELdestination(pset().elDestConfig())
     , kafka_key_(pset().kafka_key())
+    , kafka_topic_(pset().kafka_topic())
+    , json_format_(pset().kafka_format() == "json")
+    , max_records_per_10s_(pset().kafka_max_records_per_10s())
 {
+	if (pset().kafka_format() != "json" && pset().kafka_format() != "text")
+	{
+		throw std::runtime_error("Illegal kafka_format '" + pset().kafka_format() + "', must be \"text\" or \"json\"");
+	}
+	for (const auto& field : pset().kafka_fields())
+	{
+		auto i = field.find('=');
+		if (i == std::string::npos || i == 0)
+		{
+			throw std::runtime_error("Illegal kafka_fields entry '" + field + "', must be \"name=value\"");
+		}
+		json_fields_.emplace_back(field.substr(0, i), field.substr(i + 1));
+	}
+	// artdaq processes get their partition number from the environment (see artdaq::Globals::GetPartitionNumber)
+	{
+		auto part = getenv("ARTDAQ_PARTITION_NUMBER");
+		if (part == nullptr)
+		{
+			part = getenv("ARTDAQ_PARTITION");
+		}
+		partition_ = part != nullptr ? part : "";
+	}
+
 	// get process name from '/proc/pid/cmdline'
 	std::stringstream ss;
 	ss << "//proc//" << getpid() << "//cmdline";
@@ -127,15 +179,116 @@ ELKafka::ELKafka(Parameters const& pset)
 //======================================================================
 // Message router ( overriddes ELdestination::routePayload )
 //======================================================================
+ELKafka::~ELKafka()
+{
+	if (kafka_producer_)
+	{
+		kafka_producer_->flush(2000 /* ms */);
+	}
+}
+
+std::string ELKafka::escapeJSON(const std::string& str)
+{
+	std::string out;
+	out.reserve(str.size() + 20);
+	for (const unsigned char c : str)
+	{
+		switch (c)
+		{
+			case '"':
+				out += "\\\"";
+				break;
+			case '\\':
+				out += "\\\\";
+				break;
+			case '\n':
+				out += "\\n";
+				break;
+			case '\t':
+				out += "\\t";
+				break;
+			case '\r':
+				out += "\\r";
+				break;
+			default:
+				if (c < 0x20 || c == 0x7f)
+				{
+					char hex[8];
+					snprintf(hex, sizeof(hex), "\\u%04x", c);
+					out += hex;
+				}
+				else
+				{
+					out += static_cast<char>(c);
+				}
+		}
+	}
+	return out;
+}
+
+std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
+{
+	const auto& xid = msg.xid();
+	auto text = msg.fullText();
+	const size_t max_size = 8000;
+	if (text.size() > max_size)
+	{
+		text = text.substr(0, max_size) + "...";
+	}
+
+	std::ostringstream json;
+	json << "{\"time\":" << msg.timestamp().tv_sec
+	     << ",\"type\":\"console\"";
+	for (const auto& field : json_fields_)
+	{
+		json << ",\"" << escapeJSON(field.first) << "\":\"" << escapeJSON(field.second) << "\"";
+	}
+	json << ",\"host\":\"" << escapeJSON(xid.hostname()) << "\""
+	     << ",\"partition\":\"" << escapeJSON(partition_) << "\""
+	     << ",\"level\":\"" << escapeJSON(xid.severity().getName()) << "\""
+	     << ",\"category\":\"" << escapeJSON(xid.id()) << "\""
+	     << ",\"application\":\"" << escapeJSON(xid.application()) << "\""
+	     << ",\"module\":\"" << escapeJSON(xid.module()) << "\""
+	     << ",\"file\":\"" << escapeJSON(msg.filename()) << "\""
+	     << ",\"line\":\"" << msg.lineNumber() << "\""
+	     << ",\"pid\":" << xid.pid()
+	     << ",\"time_us\":" << msg.timestamp().tv_usec
+	     << ",\"dropped\":" << dropped
+	     << ",\"message\":\"" << escapeJSON(text) << "\"}";
+	return json.str();
+}
+
 void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 {
 	const auto& xid = msg.xid();
 	// get the topic
-	auto topic = xid.id();
+	auto topic = kafka_topic_.empty() ? xid.id() : kafka_topic_;
 
 	auto key = kafka_key_;
 
-	std::string binary = oss.str();
+	// limit the message rate, e.g. during an error storm
+	size_t dropped = 0;
+	if (max_records_per_10s_ > 0)
+	{
+		time_t now = time(nullptr);
+		if (now - rate_window_start_ >= 10)
+		{
+			last_window_dropped_ += rate_window_dropped_;
+			rate_window_start_ = now;
+			rate_window_count_ = 0;
+			rate_window_dropped_ = 0;
+		}
+		if (rate_window_count_ >= max_records_per_10s_)
+		{
+			++rate_window_dropped_;
+			return;
+		}
+		++rate_window_count_;
+		dropped = last_window_dropped_;
+		last_window_dropped_ = 0;
+	}
+
+	std::string binary = json_format_ ? makeJSON(msg, dropped) : oss.str();
 	uint64_t timestamp_ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 
 	//      RdKafka::Producer::RK_MSG_COPY to be investigated
@@ -151,6 +304,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 	{
 		TLOG(TLVL_ERROR) << "Error sending message to Kafka: " << RdKafka::err2str(err);
 	}
+	kafka_producer_->poll(0);  // serve delivery reports, non-blocking
 }
 }  // end namespace mfplugins
 
