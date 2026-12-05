@@ -77,6 +77,7 @@ public:
 private:
 	std::string makeJSON(const ErrorObj& msg, size_t dropped) const;
 	static std::string escapeJSON(const std::string& str);
+	static std::string readProcessName();
 
 	// Parameters
 	std::unique_ptr<RdKafka::Producer> kafka_producer_;
@@ -85,6 +86,7 @@ private:
 	bool json_format_;
 	std::vector<std::pair<std::string, std::string>> json_fields_;
 	std::string partition_;
+	std::string process_name_ = readProcessName();  ///< "<executable>" or "<executable>-<port>", used when the application name is not set
 	size_t max_records_per_10s_;
 	time_t rate_window_start_ = 0;
 	size_t rate_window_count_ = 0, rate_window_dropped_ = 0, last_window_dropped_ = 0;
@@ -226,6 +228,34 @@ std::string ELKafka::escapeJSON(const std::string& str)
 	return out;
 }
 
+// Returns the executable name from /proc/self/cmdline, with "-<port>" appended
+// if the process was started with the argument "-p <port>" (e.g. "xdaq.exe-5019").
+std::string ELKafka::readProcessName()
+{
+	std::ifstream procfile("/proc/self/cmdline", std::ios::binary);
+	std::vector<std::string> args;
+	std::string arg;
+	while (procfile.is_open() && std::getline(procfile, arg, '\0'))
+	{
+		args.push_back(arg);
+	}
+	if (args.empty() || args[0].empty())
+	{
+		return "unknown";
+	}
+	auto name = args[0].substr(args[0].find_last_of('/') + 1);
+	for (size_t i = 1; i + 1 < args.size(); ++i)
+	{
+		if (args[i] == "-p" && !args[i + 1].empty() &&
+		    args[i + 1].find_first_not_of("0123456789") == std::string::npos)
+		{
+			name += "-" + args[i + 1];
+			break;
+		}
+	}
+	return name;
+}
+
 std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
 {
 	const auto& xid = msg.xid();
@@ -235,6 +265,15 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
 	{
 		text = text.substr(0, max_size) + "...";
 	}
+
+	// The application name is not a name if the process set it up with a directory, as ots does (".-<host>-0"),
+	// then use the process name. The module is "Early" unless art is running a module, then leave it out.
+	std::string application = xid.application();
+	if (application.empty() || application[0] == '.')
+	{
+		application = process_name_;
+	}
+	const bool has_module = !xid.module().empty() && xid.module() != "Early";
 
 	std::ostringstream json;
 	json << "{\"v\":1,\"time\":" << msg.timestamp().tv_sec
@@ -247,9 +286,12 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
 	     << ",\"partition\":\"" << escapeJSON(partition_) << "\""
 	     << ",\"level\":\"" << escapeJSON(xid.severity().getName()) << "\""
 	     << ",\"category\":\"" << escapeJSON(xid.id()) << "\""
-	     << ",\"application\":\"" << escapeJSON(xid.application()) << "\""
-	     << ",\"module\":\"" << escapeJSON(xid.module()) << "\""
-	     << ",\"file\":\"" << escapeJSON(msg.filename()) << "\""
+	     << ",\"application\":\"" << escapeJSON(application) << "\"";
+	if (has_module)
+	{
+		json << ",\"module\":\"" << escapeJSON(xid.module()) << "\"";
+	}
+	json << ",\"file\":\"" << escapeJSON(msg.filename()) << "\""
 	     << ",\"line\":\"" << msg.lineNumber() << "\""
 	     << ",\"pid\":" << xid.pid()
 	     << ",\"time_us\":" << msg.timestamp().tv_usec
