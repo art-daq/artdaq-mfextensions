@@ -79,6 +79,7 @@ private:
 	std::string makeJSON(const ErrorObj& msg, size_t dropped, size_t repeats) const;
 	static std::string escapeJSON(const std::string& str);
 	static std::string readProcessName();
+	static std::string numberOrNull(const std::string& value);
 
 	// Parameters
 	std::unique_ptr<RdKafka::Producer> kafka_producer_;
@@ -88,6 +89,7 @@ private:
 	std::vector<std::pair<std::string, std::string>> json_fields_;
 	std::string partition_;
 	std::string process_name_ = readProcessName();  ///< "<executable>" or "<executable>-<port>", used when the application name is not set
+	std::string artdaq_application_name_ = getenv("ARTDAQ_APPLICATION_NAME") != nullptr ? getenv("ARTDAQ_APPLICATION_NAME") : "";  ///< set by an artdaq process for its art processes
 	size_t max_records_per_10s_;
 	time_t rate_window_start_ = 0;
 	size_t rate_window_count_ = 0, rate_window_dropped_ = 0, last_window_dropped_ = 0;
@@ -270,6 +272,17 @@ std::string ELKafka::readProcessName()
 	return name;
 }
 
+// Returns value if it is an integer, else "null", to be written as a JSON number.
+std::string ELKafka::numberOrNull(const std::string& value)
+{
+	const size_t start = !value.empty() && value[0] == '-' ? 1 : 0;
+	if (value.size() > start && value.size() < 19 && value.find_first_not_of("0123456789", start) == std::string::npos)
+	{
+		return value;
+	}
+	return "null";
+}
+
 std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeats) const
 {
 	const auto& xid = msg.xid();
@@ -282,10 +295,17 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 
 	// The application name is not a name if the process set it up with a directory, as ots does (".-<host>-0"),
 	// then use the process name. The module is "Early" unless art is running a module, then leave it out.
+	// An art process started by an artdaq process (e.g. an EventBuilder) sets its application name to "art";
+	// then put the name of that artdaq process in front (e.g. "EvBCrv01-art"), from the environment
+	// that artdaq::SharedMemoryEventManager sets for its art processes.
 	std::string application = xid.application();
 	if (application.empty() || application[0] == '.')
 	{
 		application = process_name_;
+	}
+	else if (!artdaq_application_name_.empty() && application.find(artdaq_application_name_) == std::string::npos)
+	{
+		application = artdaq_application_name_ + "-" + application;
 	}
 	const bool has_module = !xid.module().empty() && xid.module() != "Early";
 
@@ -294,10 +314,20 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 	     << ",\"type\":\"console\"";
 	for (const auto& field : json_fields_)
 	{
-		json << ",\"" << escapeJSON(field.first) << "\":\"" << escapeJSON(field.second) << "\"";
+		// the fields that are numbers in the records of ots (see ots::OtsKafkaPublisher) are written as numbers
+		if (field.first == "portOffset" || field.first == "partitionOffset")
+		{
+			json << ",\"" << field.first << "\":" << numberOrNull(field.second);
+		}
+		else
+		{
+			json << ",\"" << escapeJSON(field.first) << "\":\"" << escapeJSON(field.second) << "\"";
+		}
 	}
+	// "source" is in the records of all ots topics, for a console record it is the application
 	json << ",\"host\":\"" << escapeJSON(xid.hostname()) << "\""
-	     << ",\"partition\":\"" << escapeJSON(partition_) << "\""
+	     << ",\"partition\":" << numberOrNull(partition_)
+	     << ",\"source\":\"" << escapeJSON(application) << "\""
 	     << ",\"level\":\"" << escapeJSON(xid.severity().getName()) << "\""
 	     << ",\"category\":\"" << escapeJSON(xid.id()) << "\""
 	     << ",\"application\":\"" << escapeJSON(application) << "\"";
@@ -306,7 +336,7 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped, size_t repeat
 		json << ",\"module\":\"" << escapeJSON(xid.module()) << "\"";
 	}
 	json << ",\"file\":\"" << escapeJSON(msg.filename()) << "\""
-	     << ",\"line\":\"" << msg.lineNumber() << "\""
+	     << ",\"line\":" << msg.lineNumber()
 	     << ",\"pid\":" << xid.pid()
 	     << ",\"time_us\":" << msg.timestamp().tv_usec
 	     << ",\"repeats\":" << repeats
