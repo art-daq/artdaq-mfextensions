@@ -48,7 +48,7 @@ public:
 		fhicl::Atom<std::string> kafka_client = fhicl::Atom<std::string>{fhicl::Name{"kafka_client"}, fhicl::Comment{"Name of this Kafka client"}, ""};
 		/// "kafka_topic" (Default: ""): Kafka topic for all messages. If empty, the topic is the message category (id)
 		fhicl::Atom<std::string> kafka_topic = fhicl::Atom<std::string>{fhicl::Name{"kafka_topic"}, fhicl::Comment{"Kafka topic for all messages. If empty, the topic is the message category (id)"}, ""};
-		/// "kafka_format" (Default: "text"): "text" sends the formatted message; "json" sends one JSON object per message
+		/// "kafka_format" (Default: "text"): "text" sends the formatted message; "json" sends one JSON object per message ("v" is the version of the JSON fields)
 		fhicl::Atom<std::string> kafka_format = fhicl::Atom<std::string>{fhicl::Name{"kafka_format"}, fhicl::Comment{"\"text\" sends the formatted message; \"json\" sends one JSON object per message"}, "text"};
 		/// "kafka_fields" (Default: []): "name=value" strings added to every JSON message, e.g. to identify the DAQ instance
 		fhicl::Sequence<std::string> kafka_fields = fhicl::Sequence<std::string>{fhicl::Name{"kafka_fields"}, fhicl::Comment{"\"name=value\" strings added to every JSON message, e.g. to identify the DAQ instance"}, std::vector<std::string>()};
@@ -237,7 +237,7 @@ std::string ELKafka::makeJSON(const ErrorObj& msg, size_t dropped) const
 	}
 
 	std::ostringstream json;
-	json << "{\"time\":" << msg.timestamp().tv_sec
+	json << "{\"v\":1,\"time\":" << msg.timestamp().tv_sec
 	     << ",\"type\":\"console\"";
 	for (const auto& field : json_fields_)
 	{
