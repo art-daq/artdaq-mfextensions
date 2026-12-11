@@ -79,13 +79,13 @@ struct ma_action_maker
 // Macro for registering the custom function
 
 // NOLINTNEXTLINE
-#define REG_MA_ACTION(act_name, class_name)                                     \
-	ma_action *                                                                 \
-	    class_name##_maker_func(ma_rule const *r, fhicl::ParameterSet const &p) \
-	{                                                                           \
-		return new class_name(r, p);                                            \
-	}                                                                           \
-	ma_action_maker                                                             \
+#define REG_MA_ACTION(act_name, class_name)                                 \
+	ma_action *                                                             \
+	class_name##_maker_func(ma_rule const *r, fhicl::ParameterSet const &p) \
+	{                                                                       \
+		return new class_name(r, p);                                        \
+	}                                                                       \
+	ma_action_maker                                                         \
 	    class_name##_maker_func_global_var(#act_name, class_name##_maker_func);
 
 #endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_ACTION_H_

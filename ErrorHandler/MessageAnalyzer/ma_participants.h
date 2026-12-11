@@ -21,11 +21,6 @@ typedef std::map<std::string, string_set_t> groups_t;
 
 class ma_participants
 {
-private:
-	ma_participants()
-	    : ungrouped_apps(), all_apps(), groups()
-	{}
-
 public:
 	static ma_participants& instance()
 	{
@@ -54,6 +49,10 @@ public:
 	void reset();
 
 private:
+	ma_participants()
+	    : ungrouped_apps(), all_apps(), groups()
+	{}
+
 	string_set_t ungrouped_apps;
 	string_set_t all_apps;
 	groups_t groups;

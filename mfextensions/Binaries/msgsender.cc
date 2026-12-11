@@ -28,7 +28,7 @@ int main(int ac, char* av[])
 	std::string message;
 	std::string cat;
 	std::string conf;
-	bool dump;
+	bool dump{false};
 
 	std::vector<std::string> messages;
 	std::vector<std::string> vcat;

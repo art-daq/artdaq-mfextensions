@@ -90,7 +90,7 @@ void mfviewer::UDPReceiver::run()
 		if (message_socket_ == -1) setupMessageListener_();
 
 		int ms_to_wait = 10;
-		struct pollfd ufds[1];
+		struct pollfd ufds[1];  // NOLINT
 		ufds[0].fd = message_socket_;
 		ufds[0].events = POLLIN | POLLPRI | POLLERR;
 		int rv = poll(ufds, 1, ms_to_wait);
@@ -110,7 +110,7 @@ void mfviewer::UDPReceiver::run()
 			continue;
 		}
 
-		char buffer[TRACE_STREAMER_MSGMAX + 1];
+		char buffer[TRACE_STREAMER_MSGMAX + 1];  // NOLINT
 		auto packetSize = read(message_socket_, &buffer, TRACE_STREAMER_MSGMAX);
 		if (packetSize < 0)
 		{
@@ -238,7 +238,7 @@ msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 		{
 			if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 			{
-				pid = std::stol(*it);
+				pid = static_cast<int>(std::stol(*it));
 			}
 		}
 		catch (const std::invalid_argument& e)

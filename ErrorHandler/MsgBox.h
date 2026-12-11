@@ -15,12 +15,12 @@ class MsgBox : public QDialog, private Ui::MsgBox
 	Q_OBJECT
 
 public:
-	MsgBox(QString const &title, NodeInfo const &info, QDialog *parent = 0);
+	MsgBox(QString const &title, NodeInfo const &info, QDialog *parent = nullptr);
 
 private slots:
 	void refreshMsgs();
 
-private:
+private:  // NOLINT
 	NodeInfo const &node;
 };
 

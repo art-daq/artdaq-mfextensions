@@ -71,6 +71,7 @@ struct ma_test_function_maker
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
+// NOLINTNEXTLINE
 #define REG_MA_TEST_FUNCTION(func_name, class_name)        \
 	ma_test_function*                                      \
 	class_name##_maker_func() { return new class_name(); } \

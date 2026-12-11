@@ -129,7 +129,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 {
 	const auto& xid = msg.xid();
 	// get the topic
-	auto topic = xid.id();
+	auto const& topic = xid.id();
 
 	auto key = kafka_key_;
 
@@ -140,10 +140,11 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 	RdKafka::ErrorCode err = kafka_producer_->produce(topic,
 	                                                  RdKafka::Topic::PARTITION_UA,
 	                                                  RdKafka::Producer::RK_MSG_COPY,
-	                                                  const_cast<char*>(binary.c_str()), binary.size(),
+	                                                  const_cast<char*>(binary.c_str()),  // NOLINT
+	                                                  binary.size(),
 	                                                  key.c_str(),
 	                                                  key.size(),
-	                                                  timestamp_ms,
+	                                                  static_cast<int64_t>(timestamp_ms),
 	                                                  nullptr);
 	if (err != RdKafka::ERR_NO_ERROR)
 	{
@@ -158,11 +159,18 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 //
 //======================================================================
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+#endif
 extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELKafka>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

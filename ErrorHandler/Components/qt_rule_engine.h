@@ -20,7 +20,7 @@ class qt_rule_engine : public QObject
 
 public:
 	// c'tor
-	explicit qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = 0);
+	explicit qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = nullptr);
 
 	// d'tor
 	~qt_rule_engine();
@@ -153,7 +153,7 @@ public:
 		return engine.get_participant_count();
 	}
 
-public slots:
+public slots:  // NOLINT
 
 	// receiving a new message
 	void feed(qt_mf_msg const &msg) { engine.feed(msg); }

@@ -60,7 +60,7 @@ public:
 	void get_cond_range(ma_cond_domain d, ma_cond_range& src, ma_cond_range& tgt) const;
 
 	// get a view to the hitmap
-	const hitmap_view_t
+	hitmap_view_t
 	get_domain_view(ma_cond_domain const& d);
 
 private:

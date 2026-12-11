@@ -9,7 +9,7 @@
 #include <string>
 using namespace novadaq::errorhandler;
 
-REG_MA_TEST_FUNCTION(grp_to_number, ma_tf_grp_to_number)
+REG_MA_TEST_FUNCTION(grp_to_number, ma_tf_grp_to_number)  // NOLINT
 
 boost::any ma_tf_grp_to_number::evaluate(ma_condition const& cond)
 {
@@ -18,8 +18,8 @@ boost::any ma_tf_grp_to_number::evaluate(ma_condition const& cond)
 
 	if (lead == "0x" || lead == "0X")
 	{
-		long int v = strtol(s.c_str(), NULL, 0);
-		return boost::any((double)v);
+		int64_t v = strtol(s.c_str(), nullptr, 0);
+		return boost::any(static_cast<double>(v));
 	}
 	else
 	{

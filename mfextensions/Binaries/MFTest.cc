@@ -59,7 +59,7 @@ int main()
 
 	// mf::SwitchChannel(2);
 
-	char buf[100];
+	char buf[100];  // NOLINT
 
 	// Log Debugs
 	for (int i = 0; i < 2; ++i)

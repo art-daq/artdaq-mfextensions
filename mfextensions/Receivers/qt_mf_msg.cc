@@ -99,7 +99,7 @@ void qt_mf_msg::updateText()
 
 	size_t constexpr SIZE{144};
 	struct tm timebuf;
-	char ts[SIZE];
+	char ts[SIZE];  // NOLINT
 	strftime(ts, sizeof(ts), "%d-%b-%Y %H:%M:%S %Z", localtime_r(&time_.tv_sec, &timebuf));
 
 	text_ += QString("<pre style=\"width: 100%;\">") + sev_name + " / " + cat_.toHtmlEscaped() + "<br>" +

@@ -1,5 +1,5 @@
 #include "MVReceiver.hh"
-#include "moc_MVReceiver.cpp"
+#include "moc_MVReceiver.cpp"  // NOLINT
 mfviewer::MVReceiver::MVReceiver(fhicl::ParameterSet const& /*pset*/)
     : stopRequested_(false)
 {

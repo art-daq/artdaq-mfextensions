@@ -142,7 +142,7 @@ ELUDP::ELUDP(Parameters const& pset)
     : ELdestination(pset().elDestConfig()), error_report_backoff_factor_(pset().error_report()), error_max_(pset().error_max()), host_(pset().host()), port_(pset().port()), multicast_enabled_(pset().multicast_enabled()), multicast_out_addr_(pset().output_address()), message_socket_(-1), consecutive_success_count_(0), error_count_(0), next_error_report_(1), seqNum_(0), pid_(static_cast<int64_t>(getpid())), filename_delimit_(pset().filename_delimit())
 {
 	// hostname
-	char hostname_c[1024];
+	char hostname_c[1024];  // NOLINT
 	hostname_ = (gethostname(hostname_c, 1023) == 0) ? hostname_c : "Unkonwn Host";
 
 	// host ip address
@@ -176,7 +176,7 @@ ELUDP::ELUDP(Parameters const& pset)
 				{
 					// a valid IPv4 addres
 					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr)->sin_addr);  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET_ADDRSTRLEN];
+					char addressBuffer[INET_ADDRSTRLEN];                                             // NOLINT
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -185,7 +185,7 @@ ELUDP::ELUDP(Parameters const& pset)
 				{
 					// a valid IPv6 address
 					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr)->sin6_addr);  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET6_ADDRSTRLEN];
+					char addressBuffer[INET6_ADDRSTRLEN];                                              // NOLINT
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -388,7 +388,7 @@ void ELUDP::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/)
 	}
 	if (error_count_ < error_max_ || error_max_ == 0)
 	{
-		char str[INET_ADDRSTRLEN];
+		char str[INET_ADDRSTRLEN];  // NOLINT
 		inet_ntop(AF_INET, &(message_addr_.sin_addr), str, INET_ADDRSTRLEN);
 
 		auto string = "UDPMFMESSAGE" + std::to_string(pid_) + "|" + oss.str();
@@ -425,11 +425,18 @@ void ELUDP::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/)
 //
 //======================================================================
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+#endif
 extern "C" {
-auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
+auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)  // NOLINT
 {
 	return std::make_unique<mfplugins::ELUDP>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

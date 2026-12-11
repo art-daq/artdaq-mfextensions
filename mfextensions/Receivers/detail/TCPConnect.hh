@@ -86,7 +86,7 @@ inline int ResolveHost(char const* host_in, in_addr& addr)
 inline int GetInterfaceForNetwork(char const* host_in, in_addr& addr)
 {
 	std::string host;
-	struct hostent* hostent_sp;
+	struct hostent* hostent_sp = nullptr;
 	std::cmatch mm;
 	int sts = 0;
 	//  Note: the regex expression used by regex_match has an implied ^ and $
@@ -238,10 +238,10 @@ inline int ResolveHost(char const* host_in, int dflt_port, sockaddr_in& sin)
  */
 inline int TCPConnect(char const* host_in, int dflt_port, int64_t flags = 0, int sndbufsiz = 0)
 {
-	int s_fd, sts;
+	int sts = 0;
 	struct sockaddr_in sin;
 
-	s_fd = socket(PF_INET, SOCK_STREAM /*|SOCK_NONBLOCK*/, 0);  // man socket,man TCP(7P)
+	int s_fd = socket(PF_INET, SOCK_STREAM /*|SOCK_NONBLOCK*/, 0);  // man socket,man TCP(7P)
 
 	if (s_fd == -1)
 	{
@@ -272,9 +272,8 @@ inline int TCPConnect(char const* host_in, int dflt_port, int64_t flags = 0, int
 
 	if (sndbufsiz > 0)
 	{
-		int len;
+		int len = 0;
 		socklen_t lenlen = sizeof(len);
-		len = 0;
 		sts = getsockopt(s_fd, SOL_SOCKET, SO_SNDBUF, &len, &lenlen);
 		TLOG(TLVL_DEBUG + 32) << "TCPConnect SNDBUF initial: " << len << " sts/errno=" << sts << "/" << errno
 		                      << " lenlen=" << lenlen;

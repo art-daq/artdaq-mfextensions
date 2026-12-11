@@ -38,7 +38,7 @@ public:
 
 	virtual ~msgViewerDlg();
 
-public slots:
+public slots:  // NOLINT
 
 	/// Pause message receiving
 	void pause();
@@ -94,7 +94,7 @@ private slots:
 
 	//---------------------------------------------------------------------------
 
-private:
+private:  // NOLINT
 	msgViewerDlg(msgViewerDlg const&) = delete;
 	msgViewerDlg(msgViewerDlg&&) = delete;
 	msgViewerDlg& operator=(msgViewerDlg const&) = delete;

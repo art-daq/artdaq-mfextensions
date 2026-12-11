@@ -7,19 +7,18 @@
 
 using namespace novadaq::errorhandler;
 
-REG_MA_ACTION(script, ma_action_script)
+REG_MA_ACTION(script, ma_action_script)  // NOLINT
 
-namespace {
-
+namespace action_script_detail {
 int RunCommand(std::string const& strCmd, std::string const& strParam)
 {
-	int iForkId, iStatus;
-	iForkId = vfork();
+	int iStatus = 0;
+	int iForkId = vfork();
 	if (iForkId == 0)  // This is the child
 	{
 		std::string command = strCmd + " " + strParam;
 
-		iStatus = execl("/bin/sh", "sh", "-c", command.c_str(), (char*)NULL);
+		iStatus = execl("/bin/sh", "sh", "-c", command.c_str(), nullptr);
 		exit(iStatus);  // We must exit here,
 		                // or we will have multiple
 		                // mainlines running...
@@ -36,7 +35,7 @@ int RunCommand(std::string const& strCmd, std::string const& strParam)
 	return (iStatus);
 }
 
-}  // namespace
+}  // namespace action_script_detail
 
 ma_action_script::ma_action_script(ma_rule const* rule, pset_t const& pset)
     : ma_action(rule, pset)
@@ -49,6 +48,6 @@ ma_action_script::ma_action_script(ma_rule const* rule, pset_t const& pset)
 
 bool ma_action_script::exec()
 {
-	RunCommand(script_name, param.message());
+	action_script_detail::RunCommand(script_name, param.message());
 	return true;
 }

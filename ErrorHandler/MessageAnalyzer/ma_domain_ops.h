@@ -220,7 +220,7 @@ novadaq::errorhandler::domain_intersect(ma_cond_domains& ds)
 		return ds.front();
 	}
 
-	ma_cond_domains::const_iterator it = ds.begin();
+	auto it = ds.begin();
 	while (++it != ds.end() && !domain_is_null(ds.front()))
 		domain_intersect(ds.front(), *it);
 
@@ -274,7 +274,7 @@ novadaq::errorhandler::domain_intersect(ma_domains& ds)
 		return ds.front();
 	}
 
-	ma_domains::const_iterator it = ds.begin();
+	auto it = ds.begin();
 	while (++it != ds.end())
 	{
 		for (size_t i = 0; i < ds.front().size(); ++i)
@@ -349,7 +349,7 @@ novadaq::errorhandler::domain_union(ma_cond_domains& ds, ma_cond_domain const& n
 {
 	if (domain_is_null(new_d)) return ds;
 
-	ma_cond_domains::iterator it = ds.begin();
+	auto it = ds.begin();
 	while (it != ds.end())
 	{
 		domain_compare_result_t r = domain_compare(*it, new_d);
@@ -373,7 +373,7 @@ novadaq::errorhandler::domain_union(ma_cond_domains& ds, ma_cond_domain const& n
 
 void novadaq::errorhandler::domain_union_construct(ma_domains& ds, ma_domain& d, std::vector<ma_cond_domains>& mid, int depth, int max)
 {
-	ma_cond_domains::const_iterator it = mid[depth].begin();
+	auto it = mid[depth].begin();
 
 	while (it != mid[depth].end())
 	{
@@ -399,7 +399,7 @@ novadaq::errorhandler::domain_union(ma_domains& ds)
 	// temp place to hold intermediate results
 	std::vector<ma_cond_domains> mid(size);
 
-	ma_domains::const_iterator it = ds.begin();
+	auto it = ds.begin();
 	while (it != ds.end())
 	{
 		for (size_t i = 0; i < size; ++i)

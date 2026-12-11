@@ -15,7 +15,7 @@ ma_rule::ma_rule(std::string const& rule_name, std::string const& rule_desc, boo
     : conditions()
     , conditions_idx()
     , primitive_cond()
-    , cond_map(NULL)
+    , cond_map(nullptr)
     , name_(rule_name)
     , description_(rule_desc)
     , condition_expr()
@@ -66,14 +66,14 @@ cond_idx_t
 ma_rule::insert_condition_ptr(std::string const& name, bool primitive)
 {
 	// cond_map must not be empty
-	assert(cond_map != NULL);
+	assert(cond_map != nullptr);
 
 	TLOG(TLVL_DEBUG) << "insert_cond_ptr: name = " << name << "  "
 	                 << "primitive = " << primitive;
 
 	// the condition has already been added
 	{
-		idx_t::const_iterator it = conditions_idx.find(name);
+		auto it = conditions_idx.find(name);
 		if (it != conditions_idx.end())
 		{
 			// primitive cond overrides non-primitive cond
@@ -84,7 +84,7 @@ ma_rule::insert_condition_ptr(std::string const& name, bool primitive)
 	}
 
 	// look for the cond in the rule_engine container
-	cond_map_t::iterator it = cond_map->find(name);
+	auto it = cond_map->find(name);
 
 	if (it == cond_map->end())  // name not found
 		throw std::runtime_error("insert_cond_ptr: condition " + name + " not found");
@@ -172,7 +172,7 @@ bool ma_rule::evaluate()
 	TLOG(TLVL_DEBUG) << description_ << ": evaluate boolean expr...";
 
 	// loop through domain alternatives
-	for (ma_domains::const_iterator ait = domains.begin(); ait != domains.end(); ++ait)
+	for (auto ait = domains.begin(); ait != domains.end(); ++ait)
 	{
 		// each domain consists a set of possible values for each condition
 		ma_domain const& domain = *ait;
@@ -202,12 +202,12 @@ bool ma_rule::boolean_evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 		TLOG(TLVL_DEBUG) << "alarm (" << alarm[0].first << ", "
 		                 << alarm[0].second << ")";
 
-		std::map<ma_domain, timeval>::iterator it = alarms.find(alarm);
+		auto it = alarms.find(alarm);
 		if (it == alarms.end())
 		{
 			// this is a new alarm. push the current domain to alarm list
 			timeval tv;
-			gettimeofday(&tv, 0);
+			gettimeofday(&tv, nullptr);
 			itor_last_alarm = alarms.insert(std::make_pair(alarm, tv)).first;
 
 			alarm.clear();
@@ -225,7 +225,7 @@ bool ma_rule::boolean_evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 		{
 			// not a new alarm, but the repeat_alarm flag has been set
 			timeval tv;
-			gettimeofday(&tv, 0);
+			gettimeofday(&tv, nullptr);
 			timeval lt = it->second;
 			if (tv.tv_sec - lt.tv_sec > holdoff)
 			{
@@ -259,9 +259,12 @@ bool ma_rule::boolean_evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 int ma_rule::act()
 {
 	int mask = 0;
-	for (ma_actions::const_iterator it = actions.begin(), e = actions.end(); it != e; ++it)
+	for (auto it = actions.begin(), e = actions.end(); it != e; ++it)
 	{
-		if ((*it)->exec()) ++mask;
+		if ((*it)->exec())
+		{
+			++mask;
+		}
 	}
 	return mask;
 }
@@ -272,7 +275,7 @@ void ma_rule::reset()
 	boolean_expr.reset();
 
 	// reset all related conds
-	cond_vec_t::iterator it = conditions.begin();
+	auto it = conditions.begin();
 	for (; it != conditions.end(); ++it) (*it)->reset();
 
 	// domains.clear();
@@ -303,7 +306,7 @@ std::string ma_rule::get_alarm_message()
 cond_idx_t
 ma_rule::get_cond_idx(std::string const& name) const
 {
-	idx_t::const_iterator it = conditions_idx.find(name);
+	auto it = conditions_idx.find(name);
 	if (it == conditions_idx.end())
 		throw std::runtime_error("get_cond_idx: name '" + name + "' not found");
 	return cond_idx_t(conditions[it->second], it->second);
@@ -313,7 +316,7 @@ ma_rule::get_cond_idx(std::string const& name) const
 ma_condition*
 ma_rule::get_cond(std::string const& name) const
 {
-	idx_t::const_iterator it = conditions_idx.find(name);
+	auto it = conditions_idx.find(name);
 	if (it == conditions_idx.end())
 		throw std::runtime_error("get_cond: name '" + name + "' not found");
 	return conditions[it->second];
@@ -323,7 +326,7 @@ ma_rule::get_cond(std::string const& name) const
 size_t
 ma_rule::get_idx(std::string const& name) const
 {
-	idx_t::const_iterator it = conditions_idx.find(name);
+	auto it = conditions_idx.find(name);
 	if (it == conditions_idx.end())
 		throw std::runtime_error("get_cond: name '" + name + "' not found");
 	return it->second;
@@ -341,7 +344,7 @@ ma_rule::get_cond_size() const
 // for corresponding conditions
 void ma_rule::update_notify_list(std::string const& name, arg_t arg)
 {
-	idx_t::const_iterator it = conditions_idx.find(name);
+	auto it = conditions_idx.find(name);
 
 	if (it == conditions_idx.end())
 		throw std::runtime_error("update_notify_list: name '" + name + "' not found");

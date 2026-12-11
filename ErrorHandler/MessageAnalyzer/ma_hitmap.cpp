@@ -7,8 +7,8 @@
 
 using namespace novadaq::errorhandler;
 
-const std::string ma_hitmap::global_s = "__S_GLOBAL__";
-const std::string ma_hitmap::global_t = "__T_GLOBAL__";
+const std::string ma_hitmap::global_s = "__S_GLOBAL__";  // NOLINT
+const std::string ma_hitmap::global_t = "__T_GLOBAL__";  // NOLINT
 
 const size_t ma_hitmap::cap_increment = 20;
 
@@ -17,7 +17,7 @@ ma_hitmap::ma_hitmap()
     , tgt_idx()
     , src_cap(20)
     , tgt_cap(20)
-    , cond(0)
+    , cond(nullptr)
     , hitmap(boost::extents[src_cap][tgt_cap])
 {
 }
@@ -53,7 +53,7 @@ ma_hitmap::capture(qt_mf_msg const& msg, std::string const& src, std::string con
 	}
 	else
 	{
-		idx_t::const_iterator it = src_idx.find(src);
+		auto it = src_idx.find(src);
 		if (it == src_idx.end())
 		{
 			s_idx = src_idx.size();
@@ -79,7 +79,7 @@ ma_hitmap::capture(qt_mf_msg const& msg, std::string const& src, std::string con
 	}
 	else
 	{
-		idx_t::const_iterator it = tgt_idx.find(tgt);
+		auto it = tgt_idx.find(tgt);
 		if (it == tgt_idx.end())
 		{
 			t_idx = tgt_idx.size();
@@ -125,20 +125,20 @@ bool ma_hitmap::event(size_t src, size_t tgt, time_t t)
 
 int ma_hitmap::find_source(std::string const& src)
 {
-	idx_t::const_iterator it = src_idx.find(src);
+	auto it = src_idx.find(src);
 	if (it == src_idx.end())
 		return D_NIL;
 	else
-		return it->second;
+		return static_cast<int>(it->second);
 }
 
 int ma_hitmap::find_target(std::string const& tgt)
 {
-	idx_t::const_iterator it = tgt_idx.find(tgt);
+	auto it = tgt_idx.find(tgt);
 	if (it == tgt_idx.end())
 		return D_NIL;
 	else
-		return it->second;
+		return static_cast<int>(it->second);
 }
 
 // get src/tgt string from idx
@@ -153,8 +153,8 @@ ma_hitmap::get_source(ma_cond_domain v) const
 
 	assert((unsigned)idx < src_idx.size());
 
-	for (idx_t::const_iterator it = src_idx.begin(); it != src_idx.end(); ++it)
-		if ((unsigned)idx == it->second) return it->first;
+	for (auto it = src_idx.begin(); it != src_idx.end(); ++it)
+		if (static_cast<unsigned>(idx) == it->second) return it->first;
 
 	throw std::runtime_error("get_source: idx not found");
 }
@@ -170,8 +170,8 @@ ma_hitmap::get_target(ma_cond_domain v) const
 
 	assert((unsigned)idx < tgt_idx.size());
 
-	for (idx_t::const_iterator it = tgt_idx.begin(); it != tgt_idx.end(); ++it)
-		if ((unsigned)idx == it->second) return it->first;
+	for (auto it = tgt_idx.begin(); it != tgt_idx.end(); ++it)
+		if (static_cast<unsigned>(idx) == it->second) return it->first;
 
 	throw std::runtime_error("get_source: idx not found");
 }
@@ -218,7 +218,8 @@ bool ma_hitmap::get_status(ma_cond_domain v) const
 
 int ma_hitmap::get_alarm_count(ma_cond_domain v, arg_t arg) const
 {
-	ma_cond_range src, tgt;
+	ma_cond_range src;
+	ma_cond_range tgt;
 	get_cond_range(v, src, tgt);
 
 	int count = 0;
@@ -271,7 +272,7 @@ void ma_hitmap::get_cond_range(ma_cond_domain d, ma_cond_range& src, ma_cond_ran
 }
 
 // get a view to the hitmap
-const hitmap_view_t
+hitmap_view_t
 ma_hitmap::get_domain_view(ma_cond_domain const& d)
 {
 	if (domain_is_null(d))

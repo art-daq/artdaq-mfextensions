@@ -121,10 +121,10 @@ struct ma_function_maker
 // -------------------------------------------------
 // Macro for registering the custom function
 // NOLINTNEXTLINE
-#define REG_MA_FUNCTION(func_name, class_name)                 \
-	ma_function*                                               \
-	    class_name##_maker_func() { return new class_name(); } \
-	ma_function_maker                                          \
+#define REG_MA_FUNCTION(func_name, class_name)             \
+	ma_function*                                           \
+	class_name##_maker_func() { return new class_name(); } \
+	ma_function_maker                                      \
 	    class_name##_maker_func_global_var(#func_name, class_name##_maker_func);
 
 #endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_FUNCTION_H_

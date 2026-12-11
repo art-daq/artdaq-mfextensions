@@ -13,7 +13,7 @@
 
 namespace fhicl {
 class ParameterSet;
-}
+}  // namespace fhicl
 
 namespace novadaq {
 namespace errorhandler {
@@ -113,7 +113,7 @@ public:
 
 	void reset_rules()
 	{
-		for (rule_map_t::iterator it = rmap.begin(); it != rmap.end(); ++it)
+		for (auto it = rmap.begin(); it != rmap.end(); ++it)
 			it->second.reset();
 	}
 
@@ -125,7 +125,7 @@ public:
 
 	void reset_conds()
 	{
-		for (cond_map_t::iterator it = cmap.begin(); it != cmap.end(); ++it)
+		for (auto it = cmap.begin(); it != cmap.end(); ++it)
 			it->second.reset();
 	}
 
@@ -188,7 +188,6 @@ private:
 	const ma_rule& find_rule_by_name(std::string const& name) const;
 	ma_rule& find_rule_by_name(std::string const& name);
 
-private:
 	// configuration
 	fhicl::ParameterSet pset;
 

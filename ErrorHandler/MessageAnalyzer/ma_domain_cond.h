@@ -35,7 +35,7 @@ public:
 	// insert condition idx and $s/$t
 	void insert_cond_arg(cond_idx_t ci, arg_t arg, size_t size)
 	{
-		conds.push_back(std::make_pair(ci, arg));
+		conds.emplace_back(std::make_pair(ci, arg));
 		cond_size = size;
 	}
 

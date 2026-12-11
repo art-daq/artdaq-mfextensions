@@ -6,7 +6,7 @@
 
 using namespace novadaq::errorhandler;
 
-namespace {
+namespace richmsg_detail {
 
 bool parse_msg_ref(std::string const& s, ma_rule const* rule, std::vector<cond_arg_t>& symbols)
 {
@@ -29,7 +29,7 @@ bool parse_msg_ref(std::string const& s, ma_rule const* rule, std::vector<cond_a
 		case 's':  // $s, source
 			if (pos == s.size() - 1)
 			{
-				symbols.push_back(cond_arg_t(cond_idx, SOURCE));
+				symbols.emplace_back(cond_idx, SOURCE);
 				return true;
 			}
 			return false;
@@ -37,7 +37,7 @@ bool parse_msg_ref(std::string const& s, ma_rule const* rule, std::vector<cond_a
 		case 't':  // $t, target
 			if (pos == s.size() - 1)
 			{
-				symbols.push_back(cond_arg_t(cond_idx, TARGET));
+				symbols.emplace_back(cond_idx, TARGET);
 				return true;
 			}
 			return false;
@@ -45,7 +45,7 @@ bool parse_msg_ref(std::string const& s, ma_rule const* rule, std::vector<cond_a
 		case 'm':  // $m, message
 			if (pos == s.size() - 1)
 			{
-				symbols.push_back(cond_arg_t(cond_idx, MESSAGE));
+				symbols.emplace_back(cond_idx, MESSAGE);
 				return true;
 			}
 			return false;
@@ -53,7 +53,7 @@ bool parse_msg_ref(std::string const& s, ma_rule const* rule, std::vector<cond_a
 		case 'g':  // $gn, group-n
 			if (pos == s.size() - 2 && s[pos + 1] >= '1' && s[pos + 1] <= '9')
 			{
-				symbols.push_back(cond_arg_t(cond_idx, (arg_t)(GROUP1 + s[pos + 1] - '1')));
+				symbols.emplace_back(cond_idx, static_cast<arg_t>(GROUP1 + s[pos + 1] - '1'));
 				return true;
 			}
 			return false;
@@ -93,10 +93,10 @@ bool parse_msg(std::string const& s, ma_rule const* rule, std::string& stripped_
 	return true;
 }
 
-}  // end of anonymous namespace
+}  // namespace richmsg_detail
 
 ma_richmsg::ma_richmsg()
-    : rule(NULL)
+    : rule(nullptr)
     , plain_msg()
     , stripped_msg()
     , insert_pos()
@@ -105,7 +105,7 @@ ma_richmsg::ma_richmsg()
 }
 
 ma_richmsg::ma_richmsg(std::string const& s, ma_rule const* parent)
-    : rule(NULL)
+    : rule(nullptr)
     , plain_msg()
     , stripped_msg()
     , insert_pos()
@@ -119,7 +119,7 @@ void ma_richmsg::init(ma_rule const* parent, std::string const& s)
 	rule = parent;
 	plain_msg = s;
 
-	if (!parse_msg(plain_msg, rule, stripped_msg, insert_pos, symbols))
+	if (!richmsg_detail::parse_msg(plain_msg, rule, stripped_msg, insert_pos, symbols))
 		throw std::runtime_error("Error parsing rule messages!");
 }
 

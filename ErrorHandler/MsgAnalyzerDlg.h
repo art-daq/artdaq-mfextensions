@@ -39,7 +39,7 @@ class MsgAnalyzerDlg : public QDialog, private Ui::MsgAnalyzerDlg
 	Q_OBJECT
 
 public:
-	MsgAnalyzerDlg(std::string const &cfgfile, int p, QDialog *parent = 0);
+	MsgAnalyzerDlg(std::string const &cfgfile, int p, QDialog *parent = nullptr);
 
 	virtual ~MsgAnalyzerDlg();
 
@@ -87,7 +87,7 @@ private slots:
 	void onEstablishPartition(int partition);
 	void onSetParticipants(QVector<QString> const &dcm, QVector<QString> const &bnevb);
 
-private:
+private:  // NOLINT
 	void reset_node_status();
 	void reset_rule_engine();
 
@@ -103,7 +103,6 @@ private:
 	bool check_node_aow(std::string const &key);
 	bool check_node_aoe(std::string const &key);
 
-private:
 	// data member
 	fhicl::ParameterSet pset;
 	qt_rule_engine engine;

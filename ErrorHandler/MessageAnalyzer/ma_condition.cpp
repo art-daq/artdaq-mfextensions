@@ -46,7 +46,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
     , catched_messages(0)
 {
 	// parse sources
-	std::vector<std::string>::const_iterator it = sources.begin();
+	auto it = sources.begin();
 	while (it != sources.end())
 	{
 		if (*it == "*")
@@ -56,7 +56,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
 			srcs_str = "any, ";
 			break;
 		}
-		e_srcs.push_back(regex_t(*it));
+		e_srcs.emplace_back(*it);
 		srcs_str.append(*it).append(", ");
 		++it;
 	}
@@ -75,7 +75,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
 			cats_str = "any, ";
 			break;
 		}
-		e_cats.push_back(regex_t(*it));
+		e_cats.emplace_back(*it);
 		cats_str.append(*it).append(", ");
 		++it;
 	}
@@ -210,7 +210,7 @@ bool ma_condition::match_body()
 			if (t_group > what_.size())
 				throw std::runtime_error("match_body: target group does not exit");
 
-			tgt_ = std::string(what_[t_group].first, what_[t_group].second);
+			tgt_ = std::string(what_[t_group].first, what_[t_group].second);  // NOLINT
 		}
 
 		return true;

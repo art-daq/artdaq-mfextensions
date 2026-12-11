@@ -8,7 +8,7 @@
 
 using namespace novadaq::errorhandler;
 
-REG_MA_FUNCTION(count, ma_func_count)
+REG_MA_FUNCTION(count, ma_func_count)  // NOLINT
 
 bool ma_func_count::parse_arguments(anys_t const& args)
 {
@@ -24,7 +24,7 @@ bool ma_func_count::parse_arguments(anys_t const& args)
 	//   type = 'SOURCE'
 	//   type = 'TARGET'
 	//   type = 'MESSAGE'
-	std::string type = boost::any_cast<std::string>(args[0]);
+	auto type = boost::any_cast<std::string>(args[0]);
 	boost::to_upper(type);
 
 	if (type == "SOURCE")

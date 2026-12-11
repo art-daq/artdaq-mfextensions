@@ -43,16 +43,15 @@ class ma_timing_events
 {
 public:
 	ma_timing_events()
-	    : queue(), lock() {}
+	    : lock(), queue() {}
 
 	event_queue_t const& event_queue() const { return queue; }
 	event_queue_t& event_queue() { return queue; }
 
+	boost::mutex lock;
+
 private:
 	event_queue_t queue;
-
-public:
-	boost::mutex lock;
 };
 
 }  // namespace errorhandler

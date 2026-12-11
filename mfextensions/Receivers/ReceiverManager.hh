@@ -54,7 +54,7 @@ private slots:
 	/// <param name="mfmsg">Message received by receiver</param>
 	void onNewMessage(msg_ptr_t const& mfmsg);
 
-private:
+private:  // NOLINT
 	ReceiverManager(ReceiverManager const&) = delete;
 	ReceiverManager(ReceiverManager&&) = delete;
 	ReceiverManager& operator=(ReceiverManager const&) = delete;

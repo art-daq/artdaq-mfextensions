@@ -47,7 +47,9 @@ void ma_rule_engine::init_engine()
 		ParameterSet gran = cond.get<ParameterSet>("granularity", nulp);
 
 		// decide whether "at_least" or "at_most"
-		int occur{0}, occur_at_most{0}, occur_at_least{0};
+		int occur{0};
+		int occur_at_most{0};
+		int occur_at_least{0};
 		bool at_most = rate.get_if_present<int>("occur_at_most", occur_at_most);
 		bool at_least = rate.get_if_present<int>("occur_at_least", occur_at_least);
 
@@ -76,10 +78,10 @@ void ma_rule_engine::init_engine()
 		               cond.get<std::vector<std::string>>("category", std::vector<std::string>(1, "*")), cond.get<std::string>("regex"), cond.get<std::string>("test", std::string()),
 		               cond.get<bool>("persistent", true), occur, at_least, rate.get<int>("timespan", 4372596)  // a random long time
 		               ,
-		               gran.get<bool>("per_source", false), gran.get<bool>("per_target", false), gran.get<unsigned int>("target_group", 1), events);
+		               gran.get<bool>("per_source", false), gran.get<bool>("per_target", false), gran.get<int>("target_group", 1), events);
 
 		// push the condition to the container, and parse the test function
-		cond_map_t::iterator it = cmap.insert(std::make_pair(cnames[i], c)).first;
+		auto it = cmap.insert(std::make_pair(cnames[i], c)).first;
 
 		// init after the condition has been inserted into the map
 		it->second.init();
@@ -96,7 +98,7 @@ void ma_rule_engine::init_engine()
 		ma_rule r(rnames[i], rule.get<std::string>("description", std::string()), rule.get<bool>("repeat_alarm", false), rule.get<int>("holdoff", 0));
 
 		// push the rule to the container
-		rule_map_t::iterator it = rmap.insert(std::make_pair(rnames[i], r)).first;
+		auto it = rmap.insert(std::make_pair(rnames[i], r)).first;
 
 		// parse the condition expression and alarm message
 		// this is done in a two-step method (init the object, push into container
@@ -108,7 +110,7 @@ void ma_rule_engine::init_engine()
 	}
 
 	// for all conditions sort their notification lists
-	cond_map_t::iterator it = cmap.begin();
+	auto it = cmap.begin();
 	for (; it != cmap.end(); ++it) it->second.sort_notify_lists();
 
 	// timing event worker thread
@@ -120,7 +122,7 @@ void ma_rule_engine::event_worker()
 	while (true)
 	{
 		// get current second
-		time_t now = time(0);
+		time_t now = time(nullptr);
 
 		// loop for all past due events, and execute them
 		{
@@ -158,7 +160,7 @@ void ma_rule_engine::feed(qt_mf_msg const& msg)
 
 	// loop through conditions
 	{
-		cond_map_t::iterator it = cmap.begin();
+		auto it = cmap.begin();
 		for (; it != cmap.end(); ++it)
 			if (it->second.match(msg, status, source, target))
 				cond_match_fn(it->first);  // callback fn for condition match
@@ -183,14 +185,14 @@ void ma_rule_engine::feed(qt_mf_msg const& msg)
 
 void ma_rule_engine::evaluate_rules_domain(notify_list_t& notify_domain)
 {
-	notify_list_t::iterator it = notify_domain.begin();
+	auto it = notify_domain.begin();
 	for (; it != notify_domain.end(); ++it)
 		(*it)->evaluate_domain();
 }
 
 void ma_rule_engine::evaluate_rules(notify_list_t& notify_status)
 {
-	notify_list_t::iterator it = notify_status.begin();
+	auto it = notify_status.begin();
 	for (; it != notify_status.end(); ++it)
 	{
 		if ((*it)->evaluate())
@@ -214,7 +216,7 @@ void ma_rule_engine::evaluate_rules(notify_list_t& notify_status)
 
 void ma_rule_engine::merge_notify_list(notify_list_t& n_list, conds_t const& c_list, notify_t type)
 {
-	conds_t::const_iterator it = c_list.begin();
+	auto it = c_list.begin();
 	for (; it != c_list.end(); ++it)
 	{
 		notify_list_t notify((*it)->get_notify_list(type));
@@ -226,7 +228,7 @@ void ma_rule_engine::merge_notify_list(notify_list_t& n_list, conds_t const& c_l
 const ma_condition&
 ma_rule_engine::find_cond_by_name(std::string const& name) const
 {
-	cond_map_t::const_iterator it = cmap.find(name);
+	auto it = cmap.find(name);
 	if (it == cmap.end())
 		throw std::runtime_error("rule_engine::find_cond_by_name() name not found");
 	return it->second;
@@ -235,7 +237,7 @@ ma_rule_engine::find_cond_by_name(std::string const& name) const
 ma_condition&
 ma_rule_engine::find_cond_by_name(std::string const& name)
 {
-	cond_map_t::iterator it = cmap.find(name);
+	auto it = cmap.find(name);
 	if (it == cmap.end())
 		throw std::runtime_error("rule_engine::find_cond_by_name() name not found");
 	return it->second;
@@ -244,7 +246,7 @@ ma_rule_engine::find_cond_by_name(std::string const& name)
 const ma_rule&
 ma_rule_engine::find_rule_by_name(std::string const& name) const
 {
-	rule_map_t::const_iterator it = rmap.find(name);
+	auto it = rmap.find(name);
 	if (it == rmap.end())
 		throw std::runtime_error("rule_engine::find_rule_by_name() name not found");
 	return it->second;
@@ -253,7 +255,7 @@ ma_rule_engine::find_rule_by_name(std::string const& name) const
 ma_rule&
 ma_rule_engine::find_rule_by_name(std::string const& name)
 {
-	rule_map_t::iterator it = rmap.find(name);
+	auto it = rmap.find(name);
 	if (it == rmap.end())
 		throw std::runtime_error("rule_engine::find_rule_by_name() name not found");
 	return it->second;

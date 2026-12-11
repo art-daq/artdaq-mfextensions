@@ -107,7 +107,7 @@ ELOTS::ELOTS(Parameters const& pset)
     : ELdestination(pset().elDestConfig()), pid_(static_cast<int64_t>(getpid())), format_string_(pset().format_string()), filename_delimit_(pset().filename_delimit())
 {
 	// hostname
-	char hostname_c[1024];
+	char hostname_c[1024];  // NOLINT
 	hostname_ = (gethostname(hostname_c, 1023) == 0) ? hostname_c : "Unkonwn Host";
 
 	// host ip address
@@ -141,7 +141,7 @@ ELOTS::ELOTS(Parameters const& pset)
 				{
 					// a valid IPv4 addres
 					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr))->sin_addr;  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET_ADDRSTRLEN];
+					char addressBuffer[INET_ADDRSTRLEN];                                             // NOLINT
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -150,7 +150,7 @@ ELOTS::ELOTS(Parameters const& pset)
 				{
 					// a valid IPv6 address
 					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr))->sin6_addr;  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET6_ADDRSTRLEN];
+					char addressBuffer[INET6_ADDRSTRLEN];                                              // NOLINT
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -199,7 +199,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 	const auto& module = xid.module();
 	auto app = app_;
 	char* cp = &format_string_[0];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	char sev;
+	char sev = 0;
 	bool msg_printed = false;
 	std::string ossstr;
 	// ossstr.reserve(100);
@@ -293,7 +293,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 				oss << mf::GetIteration();
 				break;  // run/iteration/event no #pre-events
 			case 's':
-				sev = xid.severity().getName()[0] | 0x20;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+				sev = static_cast<char>(xid.severity().getName()[0] | 0x20);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 				oss << sev;
 				break;  // severity lower case
 			case 'T':
@@ -342,17 +342,25 @@ void ELOTS::fillUsrMsg(std::ostringstream& oss __attribute__((__unused__)),
 //======================================================================
 void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; }  // NOLINT(runtime/output_format)
 }  // end namespace mfplugins
+
 //======================================================================
 //
 // makePlugin function
 //
 //======================================================================
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+#endif
 extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELOTS>(pset);
 }
-}  // namespace mfplugins
+}
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

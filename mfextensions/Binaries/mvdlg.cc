@@ -162,7 +162,7 @@ msgViewerDlg::~msgViewerDlg()
 
 static void str_to_suppress(std::vector<std::string> const& vs, std::vector<suppress>& s, QMenu* menu)
 {
-	QAction* act;
+	QAction* act = nullptr;
 
 	if (vs.empty())
 	{
@@ -186,7 +186,7 @@ static void str_to_suppress(std::vector<std::string> const& vs, std::vector<supp
 
 static void pset_to_throttle(std::vector<fhicl::ParameterSet> const& ps, std::vector<throttle>& t, QMenu* menu)
 {
-	QAction* act;
+	QAction* act = nullptr;
 
 	if (ps.empty())
 	{

@@ -52,7 +52,7 @@ void ma_domain_cond::evaluate(ma_domains& domains) const
 		bool keep = true;
 
 		// iterate
-		cond_arg_list_t::const_iterator it = conds.begin();
+		auto it = conds.begin();
 		while (it != conds.end())
 		{
 			ma_condition* c_ptr = it->first.first;
@@ -86,14 +86,14 @@ void ma_domain_cond::evaluate(ma_domains& domains) const
 
 		// first condition in the list
 		ma_condition* c1_ptr = conds.front().first.first;
-		int c1_idx = conds.front().first.second;
+		int c1_idx = static_cast<int>(conds.front().first.second);
 		arg_t c1_arg_type = conds.front().second;
 
 		// get the src/target list
 		idx_t const& c1_args = c1_ptr->get_args(c1_arg_type);
 
 		// loop through the arg list
-		idx_t::const_iterator it = c1_args.begin();
+		auto it = c1_args.begin();
 		for (; it != c1_args.end(); ++it)
 		{
 			// init everyone with (*,*)
@@ -110,7 +110,7 @@ void ma_domain_cond::evaluate(ma_domains& domains) const
 			domain_intersect(domain[c1_idx], ma_cond_domain_ctor(c1_arg_idx, c1_arg_type));
 
 			// iterate through the remaining conds
-			cond_arg_list_t::const_iterator cond_it = conds.begin();
+			auto cond_it = conds.begin();
 
 			while (++cond_it != conds.end())
 			{
@@ -170,13 +170,13 @@ ma_domain_cond::and_merge(ma_domains& domains, ma_domains& worksheet) const
 	// first expand the domains to the size of
 	// N_domains * N_worksheet
 	size_t nw = worksheet.size();
-	ma_domains::iterator dit = domains.begin();
+	auto dit = domains.begin();
 	for (; dit != domains.end(); ++dit)
 		domains.insert(dit, nw - 1, *dit);
 
 	// domain intersect operation
 	dit = domains.begin();
-	ma_domains::iterator wit = worksheet.begin();
+	auto wit = worksheet.begin();
 	for (; dit != domains.end(); ++dit, ++wit)
 	{
 		if (wit == worksheet.end()) wit = worksheet.begin();

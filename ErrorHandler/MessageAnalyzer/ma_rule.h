@@ -120,7 +120,6 @@ public:
 	void
 	update_notify_list(std::string const& name, arg_t arg);
 
-public:
 	cond_vec_t conditions;
 	idx_t conditions_idx;
 	std::vector<bool> primitive_cond;
@@ -145,7 +144,6 @@ private:
 	bool
 	parse_alarm_ref(std::string const& s);
 
-private:
 	// a pointer to the condition container containing all conditions in the app
 	// the original container is hold in the ma_rule_engine class
 	cond_map_t* cond_map;

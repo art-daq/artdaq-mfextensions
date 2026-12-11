@@ -172,7 +172,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
     , send_interval_s_(pset().sendInterval())
 {
 	// hostname
-	char hostname_c[1024];
+	char hostname_c[1024];  // NOLINT
 	hostname_ = (gethostname(hostname_c, 1023) == 0) ? hostname_c : "Unkonwn Host";
 
 	// host ip address
@@ -182,7 +182,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 	if (host != nullptr)
 	{
 		// ip address from hostname if the entry exists in /etc/hosts
-		char* ip = inet_ntoa(*(struct in_addr*)host->h_addr);
+		char* ip = inet_ntoa(*(struct in_addr*)host->h_addr);  // NOLINT
 		hostaddr_ = ip;
 	}
 	else
@@ -206,7 +206,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				{
 					// a valid IPv4 addres
 					tmpAddrPtr = &((struct sockaddr_in*)ifa->ifa_addr)->sin_addr;  // NOLINT
-					char addressBuffer[INET_ADDRSTRLEN];
+					char addressBuffer[INET_ADDRSTRLEN];                           // NOLINT
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -215,7 +215,7 @@ ELSMTP::ELSMTP(Parameters const& pset)
 				{
 					// a valid IPv6 address
 					tmpAddrPtr = &((struct sockaddr_in6*)ifa->ifa_addr)->sin6_addr;  // NOLINT
-					char addressBuffer[INET6_ADDRSTRLEN];
+					char addressBuffer[INET6_ADDRSTRLEN];                            // NOLINT
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -407,7 +407,7 @@ std::string ELSMTP::generateMessageId_() const
 {
 	const size_t MESSAGE_ID_LEN = 37;
 	tm t;
-	time_t tt;
+	time_t tt = 0;
 	time(&tt);
 	gmtime_r(&tt, &t);
 
@@ -418,7 +418,7 @@ std::string ELSMTP::generateMessageId_() const
 	    "0123456789"
 	    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 	    "abcdefghijklmnopqrstuvwxyz"};
-	std::mt19937 gen;
+	std::mt19937 gen;  // NOLINT
 	std::uniform_int_distribution<> dis(0, alphaNum.length() - 1);
 	std::generate_n(ret.begin() + datelen, MESSAGE_ID_LEN - datelen, [&]() { return alphaNum[dis(gen)]; });
 	return ret;
@@ -431,8 +431,9 @@ std::string ELSMTP::dateTimeNow_()
 	std::string ret;
 	ret.resize(RFC5322_TIME_LEN);
 
-	time_t tt;
-	tm tv, *t = &tv;
+	time_t tt = 0;
+	tm tv = {};
+	tm* t = &tv;
 	tt = time(&tt);
 	localtime_r(&tt, t);
 
@@ -448,11 +449,18 @@ std::string ELSMTP::dateTimeNow_()
 //
 //======================================================================
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
+#endif
 extern "C" {
-auto makePlugin(const std::string&, const fhicl::ParameterSet& pset)
+auto makePlugin(const std::string&, const fhicl::ParameterSet& pset)  // NOLINT
 {
 	return std::make_unique<mfplugins::ELSMTP>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

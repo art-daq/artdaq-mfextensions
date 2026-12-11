@@ -36,7 +36,7 @@ NodeInfo::NodeInfo(node_type_t type, std::string const& key, QListWidget* parent
 	item_ptr->setSizeHint(sz);
 
 	// user data
-	QVariant v = QVariant::fromValue((void*)this);
+	QVariant v = QVariant::fromValue(static_cast<void*>(this));
 	item_ptr->setData(Qt::UserRole, v);
 
 	// item_ptr->setData(Qt::UserRole, QVariant(key.c_str()));
@@ -83,7 +83,7 @@ QString NodeInfo::msgs_to_string() const
 {
 	QString txt;
 
-	msgs_t::const_iterator it = msgs_ptr->begin();
+	auto it = msgs_ptr->begin();
 	while (it != msgs_ptr->end())
 	{
 		txt += (*it).text(false);

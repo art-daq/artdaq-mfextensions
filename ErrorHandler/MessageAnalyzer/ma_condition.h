@@ -98,7 +98,7 @@ public:
 		if (type == SOURCE) return hitmap.get_source(v);
 		if (type == TARGET) return hitmap.get_target(v);
 		if (type == MESSAGE) return hitmap.get_message(v);
-		if (type >= GROUP1) return hitmap.get_message_group(v, (size_t)(type - GROUP1 + 1));
+		if (type >= GROUP1) return hitmap.get_message_group(v, type - GROUP1 + 1);
 		throw std::runtime_error("condition::get_arg() unknow arg type");
 	}
 
@@ -161,7 +161,7 @@ public:
 	ma_timing_events &timing_events() { return events; }
 
 	// return a view to the hitmap given a ma_cond_domain
-	const hitmap_view_t
+	hitmap_view_t
 	get_domain_view(ma_cond_domain const &domain)
 	{
 		return hitmap.get_domain_view(domain);

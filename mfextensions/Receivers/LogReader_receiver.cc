@@ -79,7 +79,9 @@ msg_ptr_t mfviewer::LogReader::read_next()
 	// meta data 1
 	getline(log_, line);
 
-	std::string category, application, eventID;
+	std::string category = "";
+	std::string application = "";
+	std::string eventID = "";
 	timeval tv = {0, 0};
 	sev_code_t sev = SERROR;
 
@@ -114,7 +116,7 @@ msg_ptr_t mfviewer::LogReader::read_next()
 		}
 
 		struct tm tm;
-		time_t t;
+		time_t t = 0;
 
 		value = std::string(what_[4].first, what_[4].second);
 		strptime(value.c_str(), "%d-%b-%Y %H:%M:%S", &tm);
@@ -150,6 +152,6 @@ msg_ptr_t mfviewer::LogReader::read_next()
 	return msg;
 }
 
-#include "moc_LogReader_receiver.cpp"
+#include "moc_LogReader_receiver.cpp"  // NOLINT
 
 DEFINE_MFVIEWER_RECEIVER(mfviewer::LogReader)
