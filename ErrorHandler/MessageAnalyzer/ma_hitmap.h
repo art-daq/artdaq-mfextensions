@@ -1,5 +1,5 @@
-#ifndef ERROR_HANDLER_MA_HITMAP_H
-#define ERROR_HANDLER_MA_HITMAP_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_HITMAP_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_HITMAP_H_
 
 #include "ErrorHandler/MessageAnalyzer/ma_cell.h"
 #include "ErrorHandler/MessageAnalyzer/ma_domain_ops.h"
@@ -26,8 +26,8 @@ public:
 
 	bool event(size_t src, size_t tgt, time_t t);
 
-	const static std::string global_s;
-	const static std::string global_t;
+	static const std::string global_s;
+	static const std::string global_t;
 
 	// reset to ground state
 	void reset();
@@ -60,12 +60,12 @@ public:
 	void get_cond_range(ma_cond_domain d, ma_cond_range& src, ma_cond_range& tgt) const;
 
 	// get a view to the hitmap
-	const hitmap_view_t
+	hitmap_view_t
 	get_domain_view(ma_cond_domain const& d);
 
 private:
 	// increment size when the hitmap is resized
-	const static size_t cap_increment;
+	static const size_t cap_increment;
 
 	idx_t src_idx;
 	idx_t tgt_idx;
@@ -81,4 +81,4 @@ private:
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_HITMAP_H_

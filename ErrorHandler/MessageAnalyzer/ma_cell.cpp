@@ -2,7 +2,7 @@
 #include "ErrorHandler/MessageAnalyzer/ma_cell.h"
 #include "ErrorHandler/MessageAnalyzer/ma_condition.h"
 
-#include <time.h>
+#include <ctime>
 
 using namespace novadaq::errorhandler;
 
@@ -38,13 +38,13 @@ bool ma_cell::hit(qt_mf_msg const& msg, boost::smatch const& w, ma_condition& co
 		msgs.pop_front();
 
 	// pop excessive messages ( >count )
-	while (msgs.size() > (size_t)cond.trigger_count())
+	while (msgs.size() > static_cast<size_t>(cond.trigger_count()))
 		msgs.pop_front();
 
 	// determin the new state (on or off)
 	bool new_state = false;
 
-	if (msgs.size() == (size_t)cond.trigger_count())
+	if (msgs.size() == static_cast<size_t>(cond.trigger_count()))
 	{
 		new_state = cond.at_least() ? true : false;
 
@@ -57,7 +57,7 @@ bool ma_cell::hit(qt_mf_msg const& msg, boost::smatch const& w, ma_condition& co
 
 		time_t t0 = msgs.front().time().tv_sec;
 		t_event = t0 + cond.timespan() + 1;
-		cond.timing_events().event_queue().push(ma_timing_event(t_event, cond, s_idx, t_idx));
+		cond.timing_events().event_queue().emplace(t_event, cond, s_idx, t_idx);
 	}
 	else if (cond.at_most())
 	{
@@ -72,7 +72,7 @@ bool ma_cell::hit(qt_mf_msg const& msg, boost::smatch const& w, ma_condition& co
 
 		time_t t0 = msgs.front().time().tv_sec;
 		t_event = t0 + cond.timespan() + 1;
-		cond.timing_events().event_queue().push(ma_timing_event(t_event, cond, s_idx, t_idx));
+		cond.timing_events().event_queue().emplace(t_event, cond, s_idx, t_idx);
 	}
 
 	// no change in status

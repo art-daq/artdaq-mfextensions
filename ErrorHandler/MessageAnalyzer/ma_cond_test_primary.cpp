@@ -1,6 +1,8 @@
 #include "ErrorHandler/MessageAnalyzer/ma_cond_test_primary.h"
 #include "ErrorHandler/MessageAnalyzer/ma_cond_test_expr.h"
 
+#include <string>
+
 using namespace novadaq::errorhandler;
 
 template<typename T>
@@ -52,17 +54,17 @@ void ma_cond_test_primary::insert_compare_op(compare_op_t cop, any_t const& v)
 {
 	op = cop;
 
-	if (v.type() == typeid(bool))
+	if (v.type() == typeid(bool))  // NOLINT
 	{
 		rhv_b = boost::any_cast<bool>(v);
 		cond_type = FUNCTION_BOOL;
 	}
-	else if (v.type() == typeid(int))
+	else if (v.type() == typeid(int))  // NOLINT
 	{
 		rhv_d = boost::any_cast<int>(v);
 		cond_type = FUNCTION_DOUBLE;
 	}
-	else if (v.type() == typeid(double))
+	else if (v.type() == typeid(double))  // NOLINT
 	{
 		rhv_d = boost::any_cast<double>(v);
 		cond_type = FUNCTION_DOUBLE;
@@ -78,15 +80,15 @@ bool ma_cond_test_primary::evaluate(ma_condition const* cond) const
 {
 	if (cond_type == EXPR)
 	{
-		assert(expr.get() != NULL);
+		assert(expr.get() != nullptr);
 		return expr->evaluate(cond);
 	}
 	else
 	{
 		any_t v = func->evaluate(*cond);
 
-		bool b;
-		double d;
+		bool b = false;
+		double d = 0;
 		std::string s;
 
 		switch (cond_type)
@@ -103,13 +105,13 @@ bool ma_cond_test_primary::evaluate(ma_condition const* cond) const
 				return compare(op, s, rhv_s);
 
 			case FUNCTION_DOUBLE:
-				if (v.type() == typeid(int))
+				if (v.type() == typeid(int))  // NOLINT
 					d = boost::any_cast<int>(v);
-				else if (v.type() == typeid(unsigned int))
+				else if (v.type() == typeid(unsigned int))  // NOLINT
 					d = boost::any_cast<unsigned int>(v);
-				else if (v.type() == typeid(long))
-					d = boost::any_cast<long>(v);
-				else if (v.type() == typeid(float))
+				else if (v.type() == typeid(long))   // NOLINT
+					d = boost::any_cast<long>(v);    // NOLINT
+				else if (v.type() == typeid(float))  // NOLINT
 					d = boost::any_cast<float>(v);
 				else
 					d = boost::any_cast<double>(v);

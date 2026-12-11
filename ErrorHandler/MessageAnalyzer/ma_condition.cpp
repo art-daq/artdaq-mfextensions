@@ -1,6 +1,9 @@
 #include "ErrorHandler/MessageAnalyzer/ma_condition.h"
 #include "ErrorHandler/MessageAnalyzer/ma_parse.h"
 
+#include <string>
+#include <vector>
+
 using namespace novadaq::errorhandler;
 
 ma_condition::ma_condition(std::string const& desc, std::string const& sev, std::vector<std::string> const& sources, std::vector<std::string> const& categories, std::string const& regex, std::string const& test, bool persistent_cond, int occur, bool at_least, int timespan, bool per_source, bool per_target, int target_group, ma_timing_events& events)
@@ -43,7 +46,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
     , catched_messages(0)
 {
 	// parse sources
-	std::vector<std::string>::const_iterator it = sources.begin();
+	auto it = sources.begin();
 	while (it != sources.end())
 	{
 		if (*it == "*")
@@ -53,7 +56,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
 			srcs_str = "any, ";
 			break;
 		}
-		e_srcs.push_back(regex_t(*it));
+		e_srcs.emplace_back(*it);
 		srcs_str.append(*it).append(", ");
 		++it;
 	}
@@ -72,7 +75,7 @@ ma_condition::ma_condition(std::string const& desc, std::string const& sev, std:
 			cats_str = "any, ";
 			break;
 		}
-		e_cats.push_back(regex_t(*it));
+		e_cats.emplace_back(*it);
 		cats_str.append(*it).append(", ");
 		++it;
 	}
@@ -207,7 +210,7 @@ bool ma_condition::match_body()
 			if (t_group > what_.size())
 				throw std::runtime_error("match_body: target group does not exit");
 
-			tgt_ = std::string(what_[t_group].first, what_[t_group].second);
+			tgt_ = std::string(what_[t_group].first, what_[t_group].second);  // NOLINT
 		}
 
 		return true;

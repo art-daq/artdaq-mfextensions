@@ -22,6 +22,8 @@
 #include <boost/spirit/include/phoenix_core.hpp>
 #include <boost/spirit/include/phoenix_operator.hpp>
 #include <boost/spirit/include/qi.hpp>
+#include <string>
+#include <vector>
 
 namespace ascii = ::boost::spirit::ascii;
 namespace phx = ::boost::phoenix;
@@ -29,32 +31,21 @@ namespace qi = ::boost::spirit::qi;
 namespace ql = ::boost::spirit::qi::labels;
 
 using ascii::char_;
-using ascii::digit;
-using ascii::graph;
 using ascii::no_case;
 using ascii::space;
 
-using phx::ref;
 // using phx::bind;
 
 using qi::bool_;
 using qi::double_;
-using qi::eol;
 using qi::int_;
 using qi::lexeme;
 using qi::lit;
 using qi::locals;
-using qi::no_skip;
-using qi::raw;
-using qi::skip;
 
 // using namespace qi::labels;
 
 using novadaq::errorhandler::CO_E;
-using novadaq::errorhandler::CO_G;
-using novadaq::errorhandler::CO_GE;
-using novadaq::errorhandler::CO_L;
-using novadaq::errorhandler::CO_LE;
 using novadaq::errorhandler::CO_NE;
 using novadaq::errorhandler::compare_op_t;
 using novadaq::errorhandler::cond_arg_t;
@@ -65,7 +56,6 @@ using novadaq::errorhandler::ma_boolean_expr;
 using novadaq::errorhandler::ma_cond_test_andexpr;
 using novadaq::errorhandler::ma_cond_test_expr;
 using novadaq::errorhandler::ma_cond_test_primary;
-using novadaq::errorhandler::ma_condition;
 using novadaq::errorhandler::ma_domain_andexpr;
 using novadaq::errorhandler::ma_domain_cond;
 using novadaq::errorhandler::ma_domain_expr;

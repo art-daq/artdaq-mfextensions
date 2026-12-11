@@ -3,6 +3,8 @@
 
 #include <QtCore/QMetaType>
 #include <boost/bind/bind.hpp>
+#include <string>
+#include <vector>
 
 using namespace novadaq::errorhandler;
 
@@ -30,7 +32,7 @@ QVector<QString>
 qt_rule_engine::cond_names() const
 {
 	QVector<QString> names;
-	std::vector<std::string>::const_iterator it = engine.cond_names().begin();
+	auto it = engine.cond_names().begin();
 	for (; it != engine.cond_names().end(); ++it)
 		names.push_back(QString(it->c_str()));
 	return names;
@@ -40,7 +42,7 @@ QVector<QString>
 qt_rule_engine::rule_names() const
 {
 	QVector<QString> names;
-	std::vector<std::string>::const_iterator it = engine.rule_names().begin();
+	auto it = engine.rule_names().begin();
 	for (; it != engine.rule_names().end(); ++it)
 		names.push_back(QString(it->c_str()));
 	return names;
@@ -53,7 +55,7 @@ qt_rule_engine::rule_cond_names(QString const& name) const
 
 	QVector<QString> names;
 
-	std::vector<std::string>::const_iterator it = std_names.begin();
+	auto it = std_names.begin();
 	for (; it != std_names.end(); ++it)
 		names.push_back(QString(it->c_str()));
 	return names;

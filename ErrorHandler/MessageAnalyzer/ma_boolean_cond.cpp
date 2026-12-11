@@ -2,6 +2,9 @@
 #include "ErrorHandler/MessageAnalyzer/ma_boolean_cond.h"
 #include "ErrorHandler/MessageAnalyzer/ma_boolean_expr.h"
 
+#include <string>
+#include <vector>
+
 using namespace novadaq::errorhandler;
 
 template<typename T>
@@ -44,7 +47,7 @@ void ma_boolean_cond::reset()
 	if (cond_type == EXPR)
 	{
 		// expression must not be null
-		assert(expr.get() != NULL);
+		assert(expr.get() != nullptr);
 		return expr->reset();
 	}
 
@@ -56,7 +59,7 @@ void ma_boolean_cond::reset()
 	if (cond_type >= FUNCTION)
 	{
 		// custom function must not be null
-		assert(ext_func.get() != NULL);
+		assert(ext_func.get() != nullptr);
 
 		return ext_func->reset();
 	}
@@ -69,7 +72,7 @@ bool ma_boolean_cond::evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 	if (cond_type == EXPR)
 	{
 		// expression must not be null
-		assert(expr.get() != NULL);
+		assert(expr.get() != nullptr);
 
 		// evaluate from the expr
 		return expr->evaluate(value, alarm, domain);
@@ -80,7 +83,7 @@ bool ma_boolean_cond::evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 		cond_idx_t cond_idx = cond_arg.first;
 
 		// condition ptr must not be null
-		assert(cond_idx.first != NULL);
+		assert(cond_idx.first != nullptr);
 
 		// update alarm
 		if (domain_is_null(alarm[cond_idx.second]))
@@ -95,10 +98,10 @@ bool ma_boolean_cond::evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 		cond_idx_t cond_idx = cond_arg.first;
 
 		// condition ptr must not be null
-		assert(cond_idx.first != NULL);
+		assert(cond_idx.first != nullptr);
 
 		// custom function must not be null
-		assert(ext_func.get() != NULL);
+		assert(ext_func.get() != nullptr);
 
 		// update alarm
 		if (ext_func->grouped_alarm())
@@ -113,8 +116,8 @@ bool ma_boolean_cond::evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 
 		// evaluate
 		boost::any v = ext_func->evaluate(*(cond_idx.first), domain[cond_idx.second]);
-		double d;
-		bool b;
+		double d = 0;
+		bool b = false;
 		std::string s;
 
 		switch (cond_type)
@@ -132,7 +135,7 @@ bool ma_boolean_cond::evaluate(ma_domain& value, ma_domain& alarm, ma_domain con
 				return compare(op, s, rhv_s);
 
 			case FUNCTION_DOUBLE:
-				if (v.type() == typeid(int))
+				if (v.type() == typeid(int))  // NOLINT
 					d = boost::any_cast<int>(v);
 				else
 					d = boost::any_cast<double>(v);

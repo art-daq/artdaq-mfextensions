@@ -1,5 +1,5 @@
-#ifndef ERRORHANDLER_PARTICIPANTS_H
-#define ERRORHANDLER_PARTICIPANTS_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_PARTICIPANTS_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_PARTICIPANTS_H_
 
 // ma_participants
 // --------------------------------------------
@@ -21,11 +21,6 @@ typedef std::map<std::string, string_set_t> groups_t;
 
 class ma_participants
 {
-private:
-	ma_participants()
-	    : ungrouped_apps(), all_apps(), groups()
-	{}
-
 public:
 	static ma_participants& instance()
 	{
@@ -54,6 +49,10 @@ public:
 	void reset();
 
 private:
+	ma_participants()
+	    : ungrouped_apps(), all_apps(), groups()
+	{}
+
 	string_set_t ungrouped_apps;
 	string_set_t all_apps;
 	groups_t groups;
@@ -62,4 +61,4 @@ private:
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_PARTICIPANTS_H_

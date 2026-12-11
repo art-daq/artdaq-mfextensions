@@ -1,8 +1,10 @@
+#define TRACE_NAME "Kafka_mfPlugin"
+#include "TRACE/trace.h"
+
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-
-#include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -12,9 +14,6 @@
 #include <librdkafka/rdkafkacpp.h>
 #include <chrono>
 #include <fstream>
-
-#define TRACE_NAME "Kafka_mfPlugin"
-#include "trace.h"
 
 namespace mfplugins {
 using mf::ErrorObj;
@@ -44,12 +43,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELKafka Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELKafka</param>
-	ELKafka(Parameters const& pset);
+	explicit ELKafka(Parameters const& pset);
 
 	/**
 	 * \brief Serialize a MessageFacility message to the output
@@ -131,7 +129,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 {
 	const auto& xid = msg.xid();
 	// get the topic
-	auto topic = xid.id();
+	auto const& topic = xid.id();
 
 	auto key = kafka_key_;
 
@@ -142,10 +140,11 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 	RdKafka::ErrorCode err = kafka_producer_->produce(topic,
 	                                                  RdKafka::Topic::PARTITION_UA,
 	                                                  RdKafka::Producer::RK_MSG_COPY,
-	                                                  const_cast<char*>(binary.c_str()), binary.size(),
+	                                                  const_cast<char*>(binary.c_str()),  // NOLINT
+	                                                  binary.size(),
 	                                                  key.c_str(),
 	                                                  key.size(),
-	                                                  timestamp_ms,
+	                                                  static_cast<int64_t>(timestamp_ms),
 	                                                  nullptr);
 	if (err != RdKafka::ERR_NO_ERROR)
 	{
@@ -160,15 +159,18 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
 #endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELKafka>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

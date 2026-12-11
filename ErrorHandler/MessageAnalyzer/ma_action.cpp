@@ -1,6 +1,9 @@
 
 #include "ErrorHandler/MessageAnalyzer/ma_action.h"
 
+#include <string>
+#include <utility>
+
 using namespace novadaq::errorhandler;
 
 // ma_function class
@@ -15,7 +18,7 @@ void ma_action_factory::reg(std::string const& func_name, gen_act_t f)
 ma_action*
 ma_action_factory::create_instance(std::string const& func_name, ma_rule const* rule, pset_t const& pset)
 {
-	gen_map_t::iterator it = get_map().find(func_name);
+	auto it = get_map().find(func_name);
 
 	if (it != get_map().end())
 		return it->second(rule, pset);

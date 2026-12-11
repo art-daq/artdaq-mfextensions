@@ -1,5 +1,5 @@
-#ifndef ERROR_HANDLER_MA_CONDITION_H
-#define ERROR_HANDLER_MA_CONDITION_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_CONDITION_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_CONDITION_H_
 
 // from novadaq
 #include "ErrorHandler/MessageAnalyzer/ma_cond_test_expr.h"
@@ -15,6 +15,7 @@
 // sys headers
 #include <list>
 #include <map>
+#include <string>
 #include <vector>
 
 namespace novadaq {
@@ -97,7 +98,7 @@ public:
 		if (type == SOURCE) return hitmap.get_source(v);
 		if (type == TARGET) return hitmap.get_target(v);
 		if (type == MESSAGE) return hitmap.get_message(v);
-		if (type >= GROUP1) return hitmap.get_message_group(v, (size_t)(type - GROUP1 + 1));
+		if (type >= GROUP1) return hitmap.get_message_group(v, type - GROUP1 + 1);
 		throw std::runtime_error("condition::get_arg() unknow arg type");
 	}
 
@@ -160,7 +161,7 @@ public:
 	ma_timing_events &timing_events() { return events; }
 
 	// return a view to the hitmap given a ma_cond_domain
-	const hitmap_view_t
+	hitmap_view_t
 	get_domain_view(ma_cond_domain const &domain)
 	{
 		return hitmap.get_domain_view(domain);
@@ -176,7 +177,6 @@ private:
 	bool match_body();
 	bool match_test();
 
-private:
 	// condition description
 	std::string description_;
 
@@ -249,4 +249,4 @@ typedef std::map<std::string, ma_condition> cond_map_t;
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_CONDITION_H_

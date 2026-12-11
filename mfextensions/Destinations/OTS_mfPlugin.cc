@@ -1,8 +1,12 @@
+#include "mfextensions/Receivers/detail/TCPConnect.hh"
+
+#define TRACE_NAME "OTS_mfPlugin"
+#include "TRACE/trace.h"
+
 #include "cetlib/PluginTypeDeducer.h"
+#include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-
-#include "cetlib/compiler_macros.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -14,16 +18,10 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <algorithm>
+#include <boost/algorithm/string.hpp>
 #include <fstream>
 #include <iostream>
 #include <memory>
-#include "mfextensions/Receivers/detail/TCPConnect.hh"
-
-#define TRACE_NAME "OTS_mfPlugin"
-#include "trace.h"
-
-// Boost includes
-#include <boost/algorithm/string.hpp>
 
 namespace mfplugins {
 using mf::ErrorObj;
@@ -55,12 +53,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELOTS Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELOTS</param>
-	ELOTS(Parameters const& pset);
+	explicit ELOTS(Parameters const& pset);
 
 	/**
 	 * \brief Fill the "Prefix" portion of the message
@@ -110,7 +107,7 @@ ELOTS::ELOTS(Parameters const& pset)
     : ELdestination(pset().elDestConfig()), pid_(static_cast<int64_t>(getpid())), format_string_(pset().format_string()), filename_delimit_(pset().filename_delimit())
 {
 	// hostname
-	char hostname_c[1024];
+	char hostname_c[1024];  // NOLINT
 	hostname_ = (gethostname(hostname_c, 1023) == 0) ? hostname_c : "Unkonwn Host";
 
 	// host ip address
@@ -120,7 +117,7 @@ ELOTS::ELOTS(Parameters const& pset)
 	if (host != nullptr)
 	{
 		// ip address from hostname if the entry exists in /etc/hosts
-		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		char* ip = inet_ntoa(*reinterpret_cast<struct in_addr*>(host->h_addr));  // NOLINT
 		hostaddr_ = ip;
 	}
 	else
@@ -143,8 +140,8 @@ ELOTS::ELOTS(Parameters const& pset)
 				if (ifa->ifa_addr->sa_family == AF_INET)
 				{
 					// a valid IPv4 addres
-					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr))->sin_addr;  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET_ADDRSTRLEN];
+					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in*>(ifa->ifa_addr))->sin_addr;  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
+					char addressBuffer[INET_ADDRSTRLEN];                                             // NOLINT
 					inet_ntop(AF_INET, tmpAddrPtr, addressBuffer, INET_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -152,8 +149,8 @@ ELOTS::ELOTS(Parameters const& pset)
 				else if (ifa->ifa_addr->sa_family == AF_INET6)
 				{
 					// a valid IPv6 address
-					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr))->sin6_addr;  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-					char addressBuffer[INET6_ADDRSTRLEN];
+					tmpAddrPtr = &(reinterpret_cast<struct sockaddr_in6*>(ifa->ifa_addr))->sin6_addr;  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
+					char addressBuffer[INET6_ADDRSTRLEN];                                              // NOLINT
 					inet_ntop(AF_INET6, tmpAddrPtr, addressBuffer, INET6_ADDRSTRLEN);
 					hostaddr_ = addressBuffer;
 				}
@@ -202,7 +199,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 	const auto& module = xid.module();
 	auto app = app_;
 	char* cp = &format_string_[0];  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-	char sev;
+	char sev = 0;
 	bool msg_printed = false;
 	std::string ossstr;
 	// ossstr.reserve(100);
@@ -214,7 +211,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 			oss << *cp;
 			continue;
 		}
-		if (*++cp == '\0')  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+		if (*++cp == '\0')  // NOLINT
 		{                   // inc pas '%' and check if end
 			// ending '%' gets printed
 			oss << *cp;
@@ -249,7 +246,10 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 					{
 						// make sure to remove a part that ends with '/'
 						cp += filename_delimit_.size() - 1;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
-						while (*cp && *cp != '/') ++cp;
+						while (*cp && *cp != '/')
+						{
+							++cp;
+						}
 						++cp;  // increment past '/'
 						oss << cp;
 					}
@@ -293,7 +293,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 				oss << mf::GetIteration();
 				break;  // run/iteration/event no #pre-events
 			case 's':
-				sev = xid.severity().getName()[0] | 0x20;  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+				sev = static_cast<char>(xid.severity().getName()[0] | 0x20);  // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
 				oss << sev;
 				break;  // severity lower case
 			case 'T':
@@ -326,7 +326,7 @@ void ELOTS::fillPrefix(std::ostringstream& oss, const ErrorObj& msg)
 		}
 		oss << ossstr;
 	}
-}
+}  // NOLINT(readability/fn_size)
 
 //======================================================================
 // Message filler ( overriddes ELdestination::fillUsrMsg )
@@ -340,22 +340,27 @@ void ELOTS::fillUsrMsg(std::ostringstream& oss __attribute__((__unused__)),
 //======================================================================
 // Message router ( overriddes ELdestination::routePayload )
 //======================================================================
-void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; }
+void ELOTS::routePayload(const std::ostringstream& oss, const ErrorObj& /*msg*/) { std::cout << oss.str() << std::endl; }  // NOLINT(runtime/output_format)
 }  // end namespace mfplugins
+
 //======================================================================
 //
 // makePlugin function
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
 #endif
-
-EXTERN_C_FUNC_DECLARE_START auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
+extern "C" {
+auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELOTS>(pset);
 }
-}  // namespace mfplugins
+}
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

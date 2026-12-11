@@ -49,12 +49,11 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELTRACE Constructor
 	/// </summary>
 	/// <param name="pset">ParameterSet used to configure ELTRACE</param>
-	ELTRACE(Parameters const& pset);
+	explicit ELTRACE(Parameters const& pset);
 
 	/**
 	 * \brief Fill the "Prefix" portion of the message
@@ -93,7 +92,7 @@ public:
 ELTRACE::ELTRACE(Parameters const& pset)
     : ELdestination(pset().elDestConfig())
 {
-	size_t msk;
+	size_t msk = 0;
 
 	if (pset().lvls() != 0)
 	{
@@ -145,7 +144,7 @@ void ELTRACE::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 	auto message = oss.str();
 
 	auto level = xid.severity().getLevel();
-	int lvlNum;
+	int lvlNum = 0;
 
 	switch (level)
 	{
@@ -175,15 +174,18 @@ void ELTRACE::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
 #endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELTRACE>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

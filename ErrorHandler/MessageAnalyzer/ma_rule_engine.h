@@ -1,17 +1,19 @@
-#ifndef ERROR_HANDLER_MA_RULE_ENGINE_H
-#define ERROR_HANDLER_MA_RULE_ENGINE_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_ENGINE_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_ENGINE_H_
 
 #include "ErrorHandler/MessageAnalyzer/ma_condition.h"
 #include "ErrorHandler/MessageAnalyzer/ma_participants.h"
 #include "ErrorHandler/MessageAnalyzer/ma_rule.h"
+#include "ErrorHandler/MessageAnalyzer/ma_timing_event.h"
 #include "ErrorHandler/MessageAnalyzer/ma_types.h"
 
 #include <boost/thread.hpp>
-#include "ErrorHandler/MessageAnalyzer/ma_timing_event.h"
+#include <string>
+#include <vector>
 
 namespace fhicl {
 class ParameterSet;
-}
+}  // namespace fhicl
 
 namespace novadaq {
 namespace errorhandler {
@@ -111,7 +113,7 @@ public:
 
 	void reset_rules()
 	{
-		for (rule_map_t::iterator it = rmap.begin(); it != rmap.end(); ++it)
+		for (auto it = rmap.begin(); it != rmap.end(); ++it)
 			it->second.reset();
 	}
 
@@ -123,7 +125,7 @@ public:
 
 	void reset_conds()
 	{
-		for (cond_map_t::iterator it = cmap.begin(); it != cmap.end(); ++it)
+		for (auto it = cmap.begin(); it != cmap.end(); ++it)
 			it->second.reset();
 	}
 
@@ -186,7 +188,6 @@ private:
 	const ma_rule& find_rule_by_name(std::string const& name) const;
 	ma_rule& find_rule_by_name(std::string const& name);
 
-private:
 	// configuration
 	fhicl::ParameterSet pset;
 
@@ -215,4 +216,4 @@ private:
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_ENGINE_H_

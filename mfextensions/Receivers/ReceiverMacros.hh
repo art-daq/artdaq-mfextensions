@@ -1,11 +1,12 @@
-#ifndef mfextensions_Receivers_ReceiverMacros_hh
-#define mfextensions_Receivers_ReceiverMacros_hh
+#ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMACROS_HH_
+#define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMACROS_HH_
 
-#include "fhiclcpp/fwd.h"
 #include "mfextensions/Receivers/MVReceiver.hh"
 
-#include <memory>
 #include "cetlib/compiler_macros.h"
+#include "fhiclcpp/fwd.h"
+
+#include <memory>
 
 namespace mfviewer {
 /**
@@ -17,9 +18,11 @@ typedef std::unique_ptr<mfviewer::MVReceiver> makeFunc_t(fhicl::ParameterSet con
 }  // namespace mfviewer
 
 #ifndef EXTERN_C_FUNC_DECLARE_START
+// NOLINTNEXTLINE
 #define EXTERN_C_FUNC_DECLARE_START extern "C" {
 #endif
 
+// NOLINTNEXTLINE
 #define DEFINE_MFVIEWER_RECEIVER(klass)                                       \
 	EXTERN_C_FUNC_DECLARE_START                                               \
 	std::unique_ptr<mfviewer::MVReceiver> make(fhicl::ParameterSet const& ps) \
@@ -27,4 +30,4 @@ typedef std::unique_ptr<mfviewer::MVReceiver> makeFunc_t(fhicl::ParameterSet con
 		return std::unique_ptr<mfviewer::MVReceiver>(new klass(ps));          \
 	}                                                                         \
 	}
-#endif /* mfextensions_Receivers_RecevierMacros_h */
+#endif  // ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMACROS_HH_
