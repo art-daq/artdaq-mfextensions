@@ -91,7 +91,7 @@ private:
 	bool json_format_;
 	std::vector<std::pair<std::string, std::string>> json_fields_;
 	std::string partition_;
-	std::string process_name_ = readProcessName();  ///< "<executable>" or "<executable>-<port>", used when the application name is not set
+	std::string process_name_ = readProcessName();                                                                                 ///< "<executable>" or "<executable>-<port>", used when the application name is not set
 	std::string artdaq_application_name_ = getenv("ARTDAQ_APPLICATION_NAME") != nullptr ? getenv("ARTDAQ_APPLICATION_NAME") : "";  ///< set by an artdaq process for its art processes
 	std::vector<std::string> exclude_categories_;
 	size_t max_records_per_10s_;
