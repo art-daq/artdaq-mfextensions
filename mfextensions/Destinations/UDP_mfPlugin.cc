@@ -21,7 +21,7 @@
 #include "mfextensions/Receivers/detail/TCPConnect.hh"
 
 #define TRACE_NAME "UDP_mfPlugin"
-#include "trace.h"
+#include "TRACE/trace.h"
 
 // Boost includes
 #include <boost/algorithm/string.hpp>
