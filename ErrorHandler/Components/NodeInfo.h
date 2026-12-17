@@ -1,5 +1,5 @@
-#ifndef _NOVA_ERROR_HANDLER_NODE_INFO_H_
-#define _NOVA_ERROR_HANDLER_NODE_INFO_H_
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_NODEINFO_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_NODEINFO_H_
 
 #include "ErrorHandler/MessageAnalyzer/ma_utils.h"
 
@@ -7,6 +7,7 @@
 
 #include <list>
 #include <map>
+#include <string>
 
 namespace novadaq {
 namespace errorhandler {
@@ -49,22 +50,6 @@ public:
 
 	void reset();
 
-private:
-	QString get_caption(std::string const& key) const;
-	void get_icon_geometry(int& icon_w, int& icon_h) const;
-	void get_node_geometry(int& node_w, int& node_h) const;
-	void update_icon(sev_code_t sev);
-
-private:
-	std::string key_str;
-
-	bool alarm_warning;
-	bool alarm_error;
-
-private:
-	static const size_t MAX_QUEUE = 10;
-
-public:
 	static const int MAINCOMPONENT_ICON_WIDTH = 34;
 	static const int MAINCOMPONENT_ICON_HEIGHT = 34;
 	static const int MAINCOMPONENT_NODE_WIDTH = 80;
@@ -79,6 +64,19 @@ public:
 	static const int DCM_ICON_HEIGHT = 34;
 	static const int DCM_NODE_WIDTH = 65;
 	static const int DCM_NODE_HEIGHT = 65;
+
+private:
+	QString get_caption(std::string const& key) const;
+	void get_icon_geometry(int& icon_w, int& icon_h) const;
+	void get_node_geometry(int& node_w, int& node_h) const;
+	void update_icon(sev_code_t sev);
+
+	std::string key_str;
+
+	bool alarm_warning;
+	bool alarm_error;
+
+	static const size_t MAX_QUEUE = 10;
 };
 
 }  // end of namespace errorhandler
@@ -87,4 +85,4 @@ public:
 Q_DECLARE_METATYPE(novadaq::errorhandler::msgs_t)
 Q_DECLARE_METATYPE(novadaq::errorhandler::msgs_sp_t)
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_NODEINFO_H_

@@ -1,9 +1,13 @@
-#ifndef RECEIVER_MANAGER_H
-#define RECEIVER_MANAGER_H
+#ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMANAGER_HH_
+#define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMANAGER_HH_
+
+#include "mfextensions/Receivers/MVReceiver.hh"
+
+#include "fhiclcpp/fwd.h"
 
 #include <QObject>
-#include "fhiclcpp/fwd.h"
-#include "mfextensions/Receivers/MVReceiver.hh"
+#include <memory>
+#include <vector>
 
 namespace mfviewer {
 /// <summary>
@@ -50,7 +54,7 @@ private slots:
 	/// <param name="mfmsg">Message received by receiver</param>
 	void onNewMessage(msg_ptr_t const& mfmsg);
 
-private:
+private:  // NOLINT
 	ReceiverManager(ReceiverManager const&) = delete;
 	ReceiverManager(ReceiverManager&&) = delete;
 	ReceiverManager& operator=(ReceiverManager const&) = delete;
@@ -60,4 +64,4 @@ private:
 };
 }  // namespace mfviewer
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_RECEIVERMANAGER_HH_

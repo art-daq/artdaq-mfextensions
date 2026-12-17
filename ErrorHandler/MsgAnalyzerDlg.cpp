@@ -13,7 +13,11 @@
 #include <QtWidgets/QMenu>
 #include <QtWidgets/QMessageBox>
 
+#include <map>
 #include <memory>
+#include <string>
+#include <utility>
+#include <vector>
 
 using fhicl::ParameterSet;
 using namespace novadaq::errorhandler;
@@ -57,7 +61,7 @@ MsgAnalyzerDlg::MsgAnalyzerDlg(std::string const &cfgfile, int partition, QDialo
     , context_menu(new QMenu(this))
     , rule_act_menu(new QMenu(this))
     , cond_act_menu(new QMenu(this))
-    , list_item(NULL)
+    , list_item(nullptr)
     , aow_any(false)
     , aoe_any(false)
     , e_aow()
@@ -91,16 +95,16 @@ MsgAnalyzerDlg::MsgAnalyzerDlg(std::string const &cfgfile, int partition, QDialo
 	connect(lwBN, SIGNAL(customContextMenuRequested(const QPoint &)), this, SLOT(show_evb_context_menu(const QPoint &)));
 	connect(lwMain, SIGNAL(customContextMenuRequested(const QPoint &)), this, SLOT(show_main_context_menu(const QPoint &)));
 
-	act_reset = new QAction("Reset", 0);
+	act_reset = new QAction("Reset", nullptr);
 	context_menu->addAction(act_reset);
 
 	context_menu->addSeparator();
 
-	act_warning = new QAction("Alarm on warning", 0);
+	act_warning = new QAction("Alarm on warning", nullptr);
 	act_warning->setCheckable(true);
 	context_menu->addAction(act_warning);
 
-	act_error = new QAction("Alarm on error", 0);
+	act_error = new QAction("Alarm on error", nullptr);
 	act_error->setCheckable(true);
 	context_menu->addAction(act_error);
 
@@ -110,9 +114,9 @@ MsgAnalyzerDlg::MsgAnalyzerDlg(std::string const &cfgfile, int partition, QDialo
 	connect(act_error, SIGNAL(triggered()), this, SLOT(context_menu_error()));
 
 	// rule action menu
-	act_rule_enable = new QAction("Enable selections", 0);
-	act_rule_disable = new QAction("Disable selections", 0);
-	act_rule_reset = new QAction("Reset selections", 0);
+	act_rule_enable = new QAction("Enable selections", nullptr);
+	act_rule_disable = new QAction("Disable selections", nullptr);
+	act_rule_reset = new QAction("Reset selections", nullptr);
 
 	rule_act_menu->addAction(act_rule_enable);
 	rule_act_menu->addAction(act_rule_disable);
@@ -165,12 +169,12 @@ MsgAnalyzerDlg::~MsgAnalyzerDlg()
 void MsgAnalyzerDlg::initNodeStatus()
 {
 	ParameterSet null_pset;
-	ParameterSet node = pset.get<ParameterSet>("node_status", null_pset);
+	auto node = pset.get<ParameterSet>("node_status", null_pset);
 
 	std::vector<std::string> null_strings;
 
-	std::vector<std::string> aow = node.get<std::vector<std::string>>("alarm_on_first_warning", null_strings);
-	std::vector<std::string> aoe = node.get<std::vector<std::string>>("alarm_on_first_error", null_strings);
+	auto aow = node.get<std::vector<std::string>>("alarm_on_first_warning", null_strings);
+	auto aoe = node.get<std::vector<std::string>>("alarm_on_first_error", null_strings);
 
 	for (size_t i = 0; i < aow.size(); ++i)
 	{
@@ -180,7 +184,7 @@ void MsgAnalyzerDlg::initNodeStatus()
 			break;
 		}
 
-		e_aow.push_back(regex_t(aow[i]));
+		e_aow.emplace_back(aow[i]);
 	}
 
 	for (size_t i = 0; i < aoe.size(); ++i)
@@ -191,7 +195,7 @@ void MsgAnalyzerDlg::initNodeStatus()
 			break;
 		}
 
-		e_aoe.push_back(regex_t(aoe[i]));
+		e_aoe.emplace_back(aoe[i]);
 	}
 }
 
@@ -225,7 +229,7 @@ void MsgAnalyzerDlg::onNewMsg(qt_mf_msg const &mfmsg)
 	std::string key;
 	node_type_t type = get_source_from_msg(key, mfmsg);
 
-	QListWidget *lw;
+	QListWidget *lw = nullptr;
 	if (type == UserCode)
 		lw = lwDCM;
 	else if (type == External)
@@ -237,14 +241,14 @@ void MsgAnalyzerDlg::onNewMsg(qt_mf_msg const &mfmsg)
 
 	map_lock.lock();
 	{
-		map_t::iterator it = map.find(key);
+		auto it = map.find(key);
 
 		if (it == map.end())  // first msg from the key
 		{
 			bool aow = check_node_aow(key);
 			bool aoe = check_node_aoe(key);
 
-			NodeInfo *ni = new NodeInfo(type, key, lw, aow, aoe);
+			auto *ni = new NodeInfo(type, key, lw, aow, aoe);
 			status = ni->push_msg(mfmsg);
 			map.insert(std::make_pair(key, ni));
 		}
@@ -284,7 +288,7 @@ void MsgAnalyzerDlg::publishMessage(message_type_t type, QString const &msg) con
 	    .append(msg)
 	    .append("\n");
 
-	QListWidgetItem *lwi = new QListWidgetItem(txt);
+	auto *lwi = new QListWidgetItem(txt);
 
 	switch (type)
 	{
@@ -308,7 +312,7 @@ void MsgAnalyzerDlg::onNewAlarm(QString const &rule_name, QString const &msg)
 {
 	publishMessage(MSG_ERROR, msg);
 
-	std::map<QString, int>::const_iterator it = rule_idx_map.find(rule_name);
+	auto it = rule_idx_map.find(rule_name);
 
 	if (it == rule_idx_map.end())
 		throw std::runtime_error("MsgAnalyzerDlg::onNewAlarm() rule name '" + std::string(rule_name.toUtf8().constData()) + "' not found");
@@ -322,7 +326,7 @@ void MsgAnalyzerDlg::onNewAlarm(QString const &rule_name, QString const &msg)
 	twRules->item(it->second, 1)->setBackground(brush);
 	twRules->item(it->second, 2)->setBackground(brush);
 
-	QPushButton *btn = new QPushButton("Rst");
+	auto *btn = new QPushButton("Rst");
 	btn->setFixedSize(62, 20);
 
 	twRules->setCellWidget(it->second, 3, btn);
@@ -333,7 +337,7 @@ void MsgAnalyzerDlg::onNewAlarm(QString const &rule_name, QString const &msg)
 
 void MsgAnalyzerDlg::onConditionMatch(QString const &cond_name)
 {
-	std::map<QString, int>::const_iterator it = cond_idx_map.find(cond_name);
+	auto it = cond_idx_map.find(cond_name);
 
 	if (it == cond_idx_map.end())
 		throw std::runtime_error("MsgAnalyzerDlg::onConditionMatch() name '" + std::string(cond_name.toUtf8().constData()) + "' not found");
@@ -375,10 +379,10 @@ void MsgAnalyzerDlg::show_context_menu(QPoint const &pos, QListWidget *list)
 {
 	list_item = list->itemAt(pos);
 
-	if (list_item != NULL)
+	if (list_item != nullptr)
 	{
 		QVariant v = list_item->data(Qt::UserRole);
-		NodeInfo *ni = (NodeInfo *)v.value<void *>();
+		auto *ni = reinterpret_cast<NodeInfo *>(v.value<void *>());  // NOLINT
 
 		act_warning->setChecked(ni->alarm_on_warning());
 		act_error->setChecked(ni->alarm_on_error());
@@ -390,7 +394,7 @@ void MsgAnalyzerDlg::show_context_menu(QPoint const &pos, QListWidget *list)
 void MsgAnalyzerDlg::context_menu_reset()
 {
 	QVariant v = list_item->data(Qt::UserRole);
-	NodeInfo *ni = (NodeInfo *)v.value<void *>();
+	auto *ni = reinterpret_cast<NodeInfo *>(v.value<void *>());  // NOLINT
 
 	ni->reset();
 }
@@ -400,7 +404,7 @@ void MsgAnalyzerDlg::context_menu_warning()
 	bool flag = act_warning->isChecked();
 
 	QVariant v = list_item->data(Qt::UserRole);
-	NodeInfo *ni = (NodeInfo *)v.value<void *>();
+	auto *ni = reinterpret_cast<NodeInfo *>(v.value<void *>());  // NOLINT
 
 	ni->set_alarm_on_warning(flag);
 }
@@ -410,18 +414,18 @@ void MsgAnalyzerDlg::context_menu_error()
 	bool flag = act_error->isChecked();
 
 	QVariant v = list_item->data(Qt::UserRole);
-	NodeInfo *ni = (NodeInfo *)v.value<void *>();
+	auto *ni = reinterpret_cast<NodeInfo *>(v.value<void *>());  // NOLINT
 
 	ni->set_alarm_on_error(flag);
 }
 
-void MsgAnalyzerDlg::onEstablishPartition(int /*partition*/)
+void MsgAnalyzerDlg::onEstablishPartition(int partition)
 {
 	reset_node_status();
 	reset_rule_engine();
 
 	publishMessage(MSG_SYSTEM, "Message Analyzer has been reset");
-	publishMessage(MSG_SYSTEM, "Partition established.");
+	publishMessage(MSG_SYSTEM, "Partition \"" + QString::number(partition) + "\" established.");
 }
 
 void MsgAnalyzerDlg::reset_node_status()
@@ -429,16 +433,16 @@ void MsgAnalyzerDlg::reset_node_status()
 	map_lock.lock();
 	{
 		for (int i = lwMain->count(); i > 0; --i)
-			delete lwMain->takeItem(i - 1);
+			delete lwMain->takeItem(i - 1);  // NOLINT
 
 		for (int i = lwBN->count(); i > 0; --i)
-			delete lwBN->takeItem(i - 1);
+			delete lwBN->takeItem(i - 1);  // NOLINT
 
 		for (int i = lwDCM->count(); i > 0; --i)
-			delete lwDCM->takeItem(i - 1);
+			delete lwDCM->takeItem(i - 1);  // NOLINT
 
-		for (map_t::iterator it = map.begin(); it != map.end(); ++it)
-			delete it->second;
+		for (auto it = map.begin(); it != map.end(); ++it)
+			delete it->second;  // NOLINT
 
 		map.clear();
 
@@ -474,7 +478,7 @@ void MsgAnalyzerDlg::reset_rule_engine()
 		twRules->item(it->second, 1)->setBackground(brush);
 		twRules->item(it->second, 2)->setBackground(brush);
 
-		QWidget *temp = new QWidget();
+		auto *temp = new QWidget();
 		twRules->setCellWidget(it->second, 3, temp);
 	}
 
@@ -512,7 +516,7 @@ void MsgAnalyzerDlg::closeEvent(QCloseEvent *event)
 
 void MsgAnalyzerDlg::rule_enable()
 {
-	std::map<QString, int>::const_iterator it = rule_idx_map.begin();
+	auto it = rule_idx_map.begin();
 	for (; it != rule_idx_map.end(); ++it)
 	{
 		if (twRules->item(it->second, 0)->checkState() == Qt::Checked)
@@ -542,7 +546,7 @@ void MsgAnalyzerDlg::rule_enable()
 
 void MsgAnalyzerDlg::rule_disable()
 {
-	std::map<QString, int>::const_iterator it = rule_idx_map.begin();
+	auto it = rule_idx_map.begin();
 	for (; it != rule_idx_map.end(); ++it)
 	{
 		if (twRules->item(it->second, 0)->checkState() == Qt::Checked)
@@ -567,7 +571,7 @@ void MsgAnalyzerDlg::rule_disable()
 
 void MsgAnalyzerDlg::rule_reset_selection()
 {
-	std::map<QString, int>::const_iterator it = rule_idx_map.begin();
+	auto it = rule_idx_map.begin();
 	for (; it != rule_idx_map.end(); ++it)
 	{
 		if (twRules->item(it->second, 0)->checkState() == Qt::Checked)
@@ -584,11 +588,10 @@ void MsgAnalyzerDlg::rule_reset_selection()
 // make one that works with a QString
 void MsgAnalyzerDlg::reset_rule(QString name)
 {
-	std::map<QString, int>::const_iterator it = rule_idx_map.find(name);
+	auto it = rule_idx_map.find(name);
 	this->reset_rule(it->second);
 
 	twRules->item(it->second, 0)->setCheckState(Qt::Unchecked);
-	return;
 }
 
 // called by individual reset button of rules
@@ -609,14 +612,14 @@ void MsgAnalyzerDlg::reset_rule(int idx)
 	twRules->item(idx, 2)->setText("");
 
 	// remove reset button
-	QWidget *temp = new QWidget();
+	auto *temp = new QWidget();
 	twRules->setCellWidget(idx, 3, temp);
 
 	// repaint affected conditions
 	QVector<QString> cond_names = engine.rule_cond_names(rule_name);
 	for (int i = 0; i < cond_names.size(); ++i)
 	{
-		std::map<QString, int>::const_iterator it = cond_idx_map.find(cond_names[i]);
+		auto it = cond_idx_map.find(cond_names[i]);
 
 		if (it != cond_idx_map.end())
 		{
@@ -636,7 +639,7 @@ void MsgAnalyzerDlg::reset_rule(int idx)
 void MsgAnalyzerDlg::onNodeClicked(QListWidgetItem *item)
 {
 	QVariant v = item->data(Qt::UserRole);
-	NodeInfo *ni = (NodeInfo *)v.value<void *>();
+	auto *ni = reinterpret_cast<NodeInfo *>(v.value<void *>());  // NOLINT
 
 	MsgBox msgbox(QString(ni->key_string().c_str()), *ni);
 	msgbox.exec();
@@ -662,10 +665,10 @@ void MsgAnalyzerDlg::initRuleEngineTable()
 	{
 		twRules->setRowHeight(i, 20);
 		QString name = rule_names[i];
-		QTableWidgetItem *iname = new QTableWidgetItem(name);
-		QTableWidgetItem *iexpr = new QTableWidgetItem();
-		QTableWidgetItem *istat = new QTableWidgetItem();
-		QWidget *itemp = new QWidget();
+		auto *iname = new QTableWidgetItem(name);
+		auto *iexpr = new QTableWidgetItem();
+		auto *istat = new QTableWidgetItem();
+		auto *itemp = new QWidget();
 
 		iname->setCheckState(Qt::Unchecked);
 		istat->setTextAlignment(Qt::AlignHCenter | Qt::AlignVCenter);
@@ -698,10 +701,10 @@ void MsgAnalyzerDlg::initRuleEngineTable()
 	{
 		twConds->setRowHeight(i, 20);
 		QString name = cond_names[i];
-		QTableWidgetItem *iname = new QTableWidgetItem(name);
-		QTableWidgetItem *ifrom = new QTableWidgetItem(engine.cond_sources(name));
-		QTableWidgetItem *iregex = new QTableWidgetItem();
-		QTableWidgetItem *icount = new QTableWidgetItem("0");
+		auto *iname = new QTableWidgetItem(name);
+		auto *ifrom = new QTableWidgetItem(engine.cond_sources(name));
+		auto *iregex = new QTableWidgetItem();
+		auto *icount = new QTableWidgetItem("0");
 
 		iname->setCheckState(Qt::Unchecked);
 		icount->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
@@ -719,7 +722,7 @@ void MsgAnalyzerDlg::initRuleEngineTable()
 
 void MsgAnalyzerDlg::updateRuleDisplay()
 {
-	std::map<QString, int>::const_iterator it = rule_idx_map.begin();
+	auto it = rule_idx_map.begin();
 
 	for (; it != rule_idx_map.end(); ++it)
 	{
@@ -733,7 +736,7 @@ void MsgAnalyzerDlg::updateRuleDisplay()
 
 void MsgAnalyzerDlg::updateCondDisplay()
 {
-	std::map<QString, int>::const_iterator it = cond_idx_map.begin();
+	auto it = cond_idx_map.begin();
 
 	for (; it != cond_idx_map.end(); ++it)
 	{

@@ -3,6 +3,8 @@
 
 #include <sstream>
 #include <stdexcept>
+#include <string>
+#include <utility>
 
 using namespace novadaq::errorhandler;
 
@@ -11,7 +13,7 @@ using namespace novadaq::errorhandler;
 
 void ma_participants::add_group(std::string const& group)
 {
-	groups_t::const_iterator it = groups.find(group);
+	auto it = groups.find(group);
 
 	if (it != groups.end())
 		throw std::runtime_error(group + " already exists while creating new group");
@@ -22,7 +24,7 @@ void ma_participants::add_group(std::string const& group)
 
 void ma_participants::add_group(std::string const& group, size_t size)
 {
-	groups_t::const_iterator it = groups.find(group);
+	auto it = groups.find(group);
 
 	if (it != groups.end())
 		throw std::runtime_error(group + " already exists while creating new group");
@@ -46,7 +48,7 @@ void ma_participants::add_group(std::string const& group, size_t size)
 
 void ma_participants::add_participant(std::string const& group, std::string const& app)
 {
-	groups_t::iterator it = groups.find(group);
+	auto it = groups.find(group);
 
 	if (it == groups.end())
 		throw std::runtime_error(group + " does not exist while inserting participants");
@@ -67,7 +69,7 @@ void ma_participants::add_participant(std::string const& app)
 size_t ma_participants::
     get_group_participant_count(std::string const& group) const
 {
-	groups_t::const_iterator it = groups.find(group);
+	auto it = groups.find(group);
 
 	if (it == groups.end())
 		throw std::runtime_error(group + " does not exist while getting participant count");

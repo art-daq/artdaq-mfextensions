@@ -1,12 +1,12 @@
+#include "mfextensions/Receivers/ReceiverManager.hh"
+
+#include "fhiclcpp/ParameterSet.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/Utilities/ErrorObj.h"
 
 #include <boost/program_options.hpp>
-
 #include <iostream>
 #include <string>
-#include "fhiclcpp/ParameterSet.h"
-#include "mfextensions/Receivers/ReceiverManager.hh"
 
 namespace po = boost::program_options;
 

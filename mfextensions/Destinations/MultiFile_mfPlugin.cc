@@ -50,7 +50,6 @@ public:
 	/// Used for ParameterSet validation
 	using Parameters = fhicl::WrappedTable<Config>;
 
-public:
 	/// <summary>
 	/// ELMultiFileOutput Constructor
 	/// </summary>
@@ -148,15 +147,18 @@ void ELMultiFileOutput::flush()
 //
 //======================================================================
 
-#ifndef EXTERN_C_FUNC_DECLARE_START
-#define EXTERN_C_FUNC_DECLARE_START extern "C" {
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wreturn-type-c-linkage"
 #endif
-
-EXTERN_C_FUNC_DECLARE_START
+extern "C" {
 auto makePlugin(const std::string& /*unused*/, const fhicl::ParameterSet& pset)
 {
 	return std::make_unique<mfplugins::ELMultiFileOutput>(pset);
 }
 }
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
 
 DEFINE_BASIC_PLUGINTYPE_FUNC(mf::service::ELdestination)

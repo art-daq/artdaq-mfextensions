@@ -1,5 +1,5 @@
-#ifndef ERROR_HANDLER_MA_TYPES_H
-#define ERROR_HANDLER_MA_TYPES_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TYPES_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TYPES_H_
 
 /*
  *
@@ -8,9 +8,10 @@
  *
  */
 
-// includes from ups
-#include <messagefacility/MessageLogger/MessageLogger.h>
 #include "mfextensions/Receivers/qt_mf_msg.hh"  // sev_code_t
+
+#include <TRACE/trace.h>
+#include <messagefacility/MessageLogger/MessageLogger.h>
 
 #include <boost/multi_array.hpp>
 
@@ -20,9 +21,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
-
-#include <TRACE/trace.h>
 
 namespace novadaq {
 namespace errorhandler {
@@ -167,4 +167,4 @@ enum message_type_t
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TYPES_H_

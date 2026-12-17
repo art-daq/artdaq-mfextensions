@@ -3,11 +3,13 @@
 #include "ErrorHandler/MessageAnalyzer/ma_condition.h"
 
 #include <boost/lexical_cast.hpp>
+#include <string>
+#include <utility>
 
 using namespace novadaq::errorhandler;
 
 // class registeration
-REG_MA_FUNCTION(is_syncd /*function name*/, ma_func_is_syncd /*class name*/)
+REG_MA_FUNCTION(is_syncd /*function name*/, ma_func_is_syncd /*class name*/)  // NOLINT
 
 bool ma_func_is_syncd::grouped_alarm()
 {

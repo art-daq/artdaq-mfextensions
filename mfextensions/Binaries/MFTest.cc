@@ -2,14 +2,14 @@
 
 #define MF_DEBUG
 
+#include "fhiclcpp/ParameterSet.h"
+#include "messagefacility/MessageLogger/MessageLogger.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include "fhiclcpp/ParameterSet.h"
-
-#include "messagefacility/MessageLogger/MessageLogger.h"
 
 void anotherLogger()
 {
@@ -59,7 +59,7 @@ int main()
 
 	// mf::SwitchChannel(2);
 
-	char buf[100];
+	char buf[100];  // NOLINT
 
 	// Log Debugs
 	for (int i = 0; i < 2; ++i)

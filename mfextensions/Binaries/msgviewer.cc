@@ -1,9 +1,9 @@
+#include "mfextensions/Binaries/mvdlg.hh"
+
 #include <QtWidgets/qdesktopwidget.h>
 #include <QtWidgets/QApplication>
 #include <cstdio>
 #include <iostream>
-
-#include "mfextensions/Binaries/mvdlg.hh"
 
 void print_usage()
 {

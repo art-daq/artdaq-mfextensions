@@ -6,39 +6,18 @@
 // rev="$Revision: 1.5 $$Date: 2017/10/10 14:31:02 $";
 
 // link with libMF_MessageLogger
-#if 0
-unsetup_all
-setup messagefacility v1_18_03 -q e10:debug # will setup deps (cetlib, boost, cetlib_except, fhiclcpp)
-: optional:; setup artdaq_mfextensions v1_01_10 -qe10:debug:s47
 
-OR
+#include "TRACE/tracemf.h"  // TRACE
 
-unsetup_all
-: setup messagefacility v2_01_00 -q e14:debug
-setup messagefacility v2_00_02 -q e14:debug
-: optional:; setup artdaq_mfextensions v1_01_12 -qe14:debug:s50
-
-setup messagefacility     v2_02_03 -qe15:prof
-setup artdaq_mfextensions v1_03_04 -qprof:e15:s67
-
-setup TRACE v3_09_01
-g++ -g -Wall -I$MESSAGEFACILITY_INC -I$CETLIB_INC -I$CETLIB_EXCEPT_INC -I$FHICLCPP_INC \
- -I$BOOST_INC \
- -I$TRACE_INC \
- -std=c++14 -o mf_cout_vs_TRACE_printf{,.cc} -L$MESSAGEFACILITY_LIB -L$FHICLCPP_LIB -L$CETLIB_LIB\
- -lMF_MessageLogger -lfhiclcpp -lcetlib && \
-./mf_cout_vs_TRACE_printf test
-#endif
+#include "fhiclcpp/ParameterSet.h"
+#include "messagefacility/MessageLogger/MessageLogger.h"
 
 #include <cstdlib>  // setenv
 #include <string>
-#include "TRACE/tracemf.h"  // TRACE
-#include "fhiclcpp/ParameterSet.h"
-#include "messagefacility/MessageLogger/MessageLogger.h"
-// #include "TRACE/trace.h"				// TRACE
 
 #define TRACE_NAME "mftest"
 
+// NOLINTBEGIN
 const char *mf_test_config =
     "\
 debugModules : [\"*\"]\n\
@@ -146,6 +125,7 @@ destinations : {\n\
   }\n\
 }\n\
 ";
+// NOLINTEND
 
 int main(int argc, char *argv[])
 {

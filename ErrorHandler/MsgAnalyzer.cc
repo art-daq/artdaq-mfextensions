@@ -1,9 +1,8 @@
-#include <QtCore/QSettings>
-#include <QtWidgets/QApplication>
-
 #include "ErrorHandler/MsgAnalyzerDlg.h"
 
 #include <messagefacility/MessageLogger/MessageLogger.h>
+#include <QtCore/QSettings>
+#include <QtWidgets/QApplication>
 #include <iostream>
 
 using namespace novadaq::errorhandler;
@@ -30,7 +29,7 @@ int main(int argc, char* argv[])
 	auto partenv = getenv("ARTDAQ_PARTITION_NUMBER");
 	if (partenv != nullptr)
 	{
-		partition = atoi(partenv);
+		partition = atoi(partenv);  // NOLINT
 	}
 
 	if (argc > 1)
