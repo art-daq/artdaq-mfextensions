@@ -5,12 +5,8 @@
 #include "cetlib/compiler_macros.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "fhiclcpp/types/ConfigurationTable.h"
-<<<<<<< HEAD
 #include "fhiclcpp/types/Sequence.h"
 
-#include "cetlib/compiler_macros.h"
-=======
->>>>>>> develop
 #include "messagefacility/MessageLogger/MessageLogger.h"
 #include "messagefacility/MessageService/ELdestination.h"
 #include "messagefacility/Utilities/ELseverityLevel.h"
@@ -361,11 +357,7 @@ void ELKafka::routePayload(const std::ostringstream& oss, const ErrorObj& msg)
 		return;
 	}
 	// get the topic
-<<<<<<< HEAD
 	auto topic = kafka_topic_.empty() ? xid.id() : kafka_topic_;
-=======
-	auto const& topic = xid.id();
->>>>>>> develop
 
 	auto key = kafka_key_;
 
