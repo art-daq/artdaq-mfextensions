@@ -43,9 +43,6 @@ ma_action_mail::ma_action_mail(ma_rule const* rule, pset_t const& pset)
     : ma_action(rule, pset)
 {
 	std::stringstream ss;
-	// ss << (std::string)getenv("FHICL_FILE_PATH");
-	ss << std::string(getenv("SRT_PRIVATE_CONTEXT")) << ":"
-	   << std::string(getenv("SRT_PUBLIC_CONTEXT")) << ":.";
 	std::string token;
 	std::stringstream mail_file;
 
