@@ -1,11 +1,11 @@
-#ifndef MSGVIEWERDLG_H
-#define MSGVIEWERDLG_H
+#ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_BINARIES_MVDLG_HH_
+#define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_BINARIES_MVDLG_HH_
 
 #include "mfextensions/Extensions/suppress.hh"
 #include "mfextensions/Extensions/throttle.hh"
 #include "mfextensions/Receivers/ReceiverManager.hh"
 #include "mfextensions/Receivers/qt_mf_msg.hh"
-#include "ui_msgviewerdlgui.h"
+#include "ui_msgviewerdlgui.h"  // NOLINT(build/include)
 
 #include <QtCore/QMutex>
 #include <QtCore/QTimer>
@@ -19,7 +19,7 @@
 
 namespace fhicl {
 class ParameterSet;
-}
+}  // namespace fhicl
 
 /// <summary>
 /// Message Viewer Dialog Window
@@ -34,11 +34,11 @@ public:
 	 * \param conf Configuration filename (fhicl document)
 	 * \param parent Parent Qt window
 	 */
-	msgViewerDlg(std::string const& conf, QDialog* parent = nullptr);
+	explicit msgViewerDlg(std::string const& conf, QDialog* parent = nullptr);
 
 	virtual ~msgViewerDlg();
 
-public slots:
+public slots:  // NOLINT
 
 	/// Pause message receiving
 	void pause();
@@ -94,7 +94,7 @@ private slots:
 
 	//---------------------------------------------------------------------------
 
-private:
+private:  // NOLINT
 	msgViewerDlg(msgViewerDlg const&) = delete;
 	msgViewerDlg(msgViewerDlg&&) = delete;
 	msgViewerDlg& operator=(msgViewerDlg const&) = delete;
@@ -133,7 +133,6 @@ private:
 
 	//---------------------------------------------------------------------------
 
-private:
 	bool paused;
 	bool shortMode_;
 
@@ -204,4 +203,4 @@ enum list_mask_t
 	LIST_HOST = 0x04
 };
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_BINARIES_MVDLG_HH_

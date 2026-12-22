@@ -1,11 +1,16 @@
 #define TRACE_NAME "UDP_Receiver"
 
 #include "mfextensions/Receivers/UDP_receiver.hh"
-#include <sys/poll.h>
-#include <sstream>
-#include "messagefacility/Utilities/ELseverityLevel.h"
+
 #include "mfextensions/Receivers/ReceiverMacros.hh"
 #include "mfextensions/Receivers/detail/TCPConnect.hh"
+
+#include "messagefacility/Utilities/ELseverityLevel.h"
+
+#include <sys/poll.h>
+#include <list>
+#include <memory>
+#include <sstream>
 
 mfviewer::UDPReceiver::UDPReceiver(fhicl::ParameterSet const& pset)
     : MVReceiver(pset)
@@ -41,7 +46,7 @@ void mfviewer::UDPReceiver::setupMessageListener_()
 	si_me_request.sin_family = AF_INET;
 	si_me_request.sin_port = htons(message_port_);
 	si_me_request.sin_addr.s_addr = htonl(INADDR_ANY);
-	if (bind(message_socket_, reinterpret_cast<struct sockaddr*>(&si_me_request), sizeof(si_me_request)) == -1)  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+	if (bind(message_socket_, reinterpret_cast<struct sockaddr*>(&si_me_request), sizeof(si_me_request)) == -1)  // NOLINT(runtime/casting,cppcoreguidelines-pro-type-reinterpret-cast)
 	{
 		TLOG(TLVL_ERROR) << "Cannot bind message socket to port " << message_port_ << ", err=" << strerror(errno);
 		exit(1);
@@ -85,7 +90,7 @@ void mfviewer::UDPReceiver::run()
 		if (message_socket_ == -1) setupMessageListener_();
 
 		int ms_to_wait = 10;
-		struct pollfd ufds[1];
+		struct pollfd ufds[1];  // NOLINT
 		ufds[0].fd = message_socket_;
 		ufds[0].events = POLLIN | POLLPRI | POLLERR;
 		int rv = poll(ufds, 1, ms_to_wait);
@@ -105,7 +110,7 @@ void mfviewer::UDPReceiver::run()
 			continue;
 		}
 
-		char buffer[TRACE_STREAMER_MSGMAX + 1];
+		char buffer[TRACE_STREAMER_MSGMAX + 1];  // NOLINT
 		auto packetSize = read(message_socket_, &buffer, TRACE_STREAMER_MSGMAX);
 		if (packetSize < 0)
 		{
@@ -151,7 +156,7 @@ std::list<std::string> mfviewer::UDPReceiver::tokenize_(std::string const& input
 
 msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 {
-	std::string hostname, category, application, message, hostaddr, file, line, module, eventID;
+	std::string hostname, category, application, message, hostaddr, file, line, module, eventID;  // NOLINT
 	mf::ELseverityLevel sev;
 	timeval tv = {0, 0};
 	int pid = 0;
@@ -166,7 +171,7 @@ msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 	{
 		bool timestamp_found = false;
 		struct tm tm;
-		time_t t;
+		time_t t = 0;
 		while (it != tokens.end() && !timestamp_found)
 		{
 			std::string thisString = *it;
@@ -199,7 +204,7 @@ msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 		auto prevIt = it;
 		try
 		{
-			if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+			if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 			{
 				seqNum = std::stoi(*it);
 			}
@@ -208,57 +213,57 @@ msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 		{
 			it = prevIt;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			hostname = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			hostaddr = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			sev = mf::ELseverityLevel(*it);
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			category = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			application = *it;
 		}
 		prevIt = it;
 		try
 		{
-			if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+			if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 			{
-				pid = std::stol(*it);
+				pid = static_cast<int>(std::stol(*it));
 			}
 		}
 		catch (const std::invalid_argument& e)
 		{
 			it = prevIt;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			eventID = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			module = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			file = *it;
 		}
-		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		if (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			line = *it;
 		}
 		std::ostringstream oss;
 		bool first = true;
-		while (it != tokens.end() && ++it != tokens.end() /* Advances it */)
+		while (it != tokens.end() && ++it != tokens.end() /* Advances it */)  // NOLINT(runtime/increment_decrement)
 		{
 			if (!first)
 			{
@@ -285,7 +290,7 @@ msg_ptr_t mfviewer::UDPReceiver::read_msg(std::string const& input)
 	msg->updateText();
 
 	return msg;
-}
+}  // NOLINT(readability/fn_size)
 
 bool mfviewer::UDPReceiver::validate_packet(std::string const& input)
 {
@@ -303,6 +308,6 @@ bool mfviewer::UDPReceiver::validate_packet(std::string const& input)
 	return true;
 }
 
-#include "moc_UDP_receiver.cpp"
+#include "moc_UDP_receiver.cpp"  // NOLINT
 
 DEFINE_MFVIEWER_RECEIVER(mfviewer::UDPReceiver)

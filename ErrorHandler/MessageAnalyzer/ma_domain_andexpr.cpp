@@ -12,7 +12,7 @@ void ma_domain_andexpr::evaluate(ma_domains& domains) const
 {
 	ma_domains mydomains;
 
-	domain_conds_t::const_iterator it = conds.begin();
+	auto it = conds.begin();
 
 	for (; it != conds.end(); ++it)
 	{

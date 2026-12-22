@@ -16,10 +16,11 @@ qt_mf_msg::qt_mf_msg(const std::string& hostname, const std::string& category, c
     , cat_(QString(category.c_str()))
     , app_(QString((application + " (" + std::to_string(pid) + ")").c_str()))
     , time_(time)
-    , seq_(++sequence)
+    , seq_(++sequence)  // NOLINT
     , msg_("")
     , application_(QString(application.c_str()).toHtmlEscaped())
-    , pid_(QString::number(pid)) {}
+    , pid_(QString::number(pid))
+{}
 
 void qt_mf_msg::setSeverity(mf::ELseverityLevel sev)
 {
@@ -98,7 +99,7 @@ void qt_mf_msg::updateText()
 
 	size_t constexpr SIZE{144};
 	struct tm timebuf;
-	char ts[SIZE];
+	char ts[SIZE];  // NOLINT
 	strftime(ts, sizeof(ts), "%d-%b-%Y %H:%M:%S %Z", localtime_r(&time_.tv_sec, &timebuf));
 
 	text_ += QString("<pre style=\"width: 100%;\">") + sev_name + " / " + cat_.toHtmlEscaped() + "<br>" +

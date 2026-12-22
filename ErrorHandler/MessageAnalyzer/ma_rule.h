@@ -1,5 +1,5 @@
-#ifndef ERROR_HANDLER_MA_RULE_H
-#define ERROR_HANDLER_MA_RULE_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_H_
 
 // from novadaq
 #include "ErrorHandler/MessageAnalyzer/ma_action.h"
@@ -16,6 +16,8 @@
 // sys headers
 #include <sys/time.h>
 #include <map>
+#include <string>
+#include <vector>
 
 namespace novadaq {
 namespace errorhandler {
@@ -118,7 +120,6 @@ public:
 	void
 	update_notify_list(std::string const& name, arg_t arg);
 
-public:
 	cond_vec_t conditions;
 	idx_t conditions_idx;
 	std::vector<bool> primitive_cond;
@@ -143,7 +144,6 @@ private:
 	bool
 	parse_alarm_ref(std::string const& s);
 
-private:
 	// a pointer to the condition container containing all conditions in the app
 	// the original container is hold in the ma_rule_engine class
 	cond_map_t* cond_map;
@@ -180,4 +180,4 @@ typedef std::map<std::string, ma_rule> rule_map_t;
 }  // end of namespace errorhandler
 }  // end of namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_RULE_H_

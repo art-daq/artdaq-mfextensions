@@ -1,14 +1,13 @@
-#ifndef MFVIEWER_MVRECEIVER_H
-#define MFVIEWER_MVRECEIVER_H
-
-#include <string>
-
-#include "fhiclcpp/ParameterSet.h"
+#ifndef ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_MVRECEIVER_HH_
+#define ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_MVRECEIVER_HH_
 
 #include "mfextensions/Receivers/qt_mf_msg.hh"
 
+#include "fhiclcpp/ParameterSet.h"
+
 #include <QtCore/QThread>
 #include <iostream>
+#include <string>
 
 namespace mfviewer {
 /// <summary>
@@ -56,4 +55,4 @@ private:
 };
 }  // namespace mfviewer
 
-#endif  // MVRECEIVER_H
+#endif  // ARTDAQ_MFEXTENSIONS_MFEXTENSIONS_RECEIVERS_MVRECEIVER_HH_

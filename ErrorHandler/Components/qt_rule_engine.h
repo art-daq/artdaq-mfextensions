@@ -1,14 +1,15 @@
-#ifndef ERROR_HANDLER_QT_RULE_ENGINE_H
-#define ERROR_HANDLER_QT_RULE_ENGINE_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_QT_RULE_ENGINE_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_QT_RULE_ENGINE_H_
 
 #include "ErrorHandler/MessageAnalyzer/ma_rule_engine.h"
 
 #include <QtCore/QObject>
 #include <QtCore/QVector>
+#include <string>
 
 namespace fhicl {
 class ParameterSet;
-}
+}  // namespace fhicl
 
 namespace novadaq {
 namespace errorhandler {
@@ -19,7 +20,7 @@ class qt_rule_engine : public QObject
 
 public:
 	// c'tor
-	qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = 0);
+	explicit qt_rule_engine(fhicl::ParameterSet const &pset, QObject *parent = nullptr);
 
 	// d'tor
 	~qt_rule_engine();
@@ -152,7 +153,7 @@ public:
 		return engine.get_participant_count();
 	}
 
-public slots:
+public slots:  // NOLINT
 
 	// receiving a new message
 	void feed(qt_mf_msg const &msg) { engine.feed(msg); }
@@ -160,7 +161,7 @@ public slots:
 signals:
 
 	// emits when alarms triggered
-	void alarm(QString const & /*rule name*/
+	void alarm(QString const &  // rule name
 	           ,
 	           QString const & /*message body*/);
 
@@ -170,11 +171,10 @@ private:
 	void new_alarm(std::string const &rule_name, std::string const &msg);
 	void cond_match(std::string const &cond_name);
 
-private:
 	ma_rule_engine engine;
 };
 
 }  // namespace errorhandler
 }  // namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_COMPONENTS_QT_RULE_ENGINE_H_

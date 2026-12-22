@@ -1,8 +1,9 @@
-#ifndef ERROR_HANDLER_MA_TIMING_EVENT_H
-#define ERROR_HANDLER_MA_TIMING_EVENT_H
+#ifndef ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TIMING_EVENT_H_
+#define ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TIMING_EVENT_H_
 
 #include <boost/thread/mutex.hpp>
 #include <queue>
+#include <vector>
 #include "ErrorHandler/MessageAnalyzer/ma_types.h"
 
 namespace novadaq {
@@ -42,19 +43,18 @@ class ma_timing_events
 {
 public:
 	ma_timing_events()
-	    : queue(), lock() {}
+	    : lock(), queue() {}
 
 	event_queue_t const& event_queue() const { return queue; }
 	event_queue_t& event_queue() { return queue; }
 
+	boost::mutex lock;
+
 private:
 	event_queue_t queue;
-
-public:
-	boost::mutex lock;
 };
 
 }  // namespace errorhandler
 }  // namespace novadaq
 
-#endif
+#endif  // ARTDAQ_MFEXTENSIONS_ERRORHANDLER_MESSAGEANALYZER_MA_TIMING_EVENT_H_

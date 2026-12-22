@@ -1,8 +1,13 @@
 #include "mfextensions/Receivers/ReceiverManager.hh"
 
-#include <iostream>
-#include "fhiclcpp/ParameterSet.h"
 #include "mfextensions/Receivers/makeMVReceiver.hh"
+
+#include "fhiclcpp/ParameterSet.h"
+
+#include <iostream>
+#include <string>
+#include <utility>
+#include <vector>
 
 mfviewer::ReceiverManager::ReceiverManager(const fhicl::ParameterSet& pset)
 {
@@ -20,9 +25,9 @@ mfviewer::ReceiverManager::ReceiverManager(const fhicl::ParameterSet& pset)
 			connect(rcvr.get(), SIGNAL(NewMessage(msg_ptr_t)), this, SLOT(onNewMessage(msg_ptr_t)));
 			receivers_.push_back(std::move(rcvr));
 		}
-		catch (...)
+		catch (...)  // NOLINT
 		{
-			std::cerr << "ReceiverManager: Unable to load receiver plugin with name " << name << " and plugin type "
+			std::cerr << "ReceiverManager: Unable to load receiver plugin with name " << name << " and plugin type "  // NOLINT(runtime/output_format)
 			          << pluginType << std::endl;
 		}
 	}
