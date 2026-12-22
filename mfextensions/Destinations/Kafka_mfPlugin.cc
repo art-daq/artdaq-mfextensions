@@ -14,6 +14,7 @@
 // C/C++ includes
 #include <librdkafka/rdkafkacpp.h>
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -234,9 +235,9 @@ std::string ELKafka::escapeJSON(const std::string& str)
 			default:
 				if (c < 0x20 || c == 0x7f)
 				{
-					char hex[8];
-					snprintf(hex, sizeof(hex), "\\u%04x", c);
-					out += hex;
+					std::array<char, 8> hex{};
+					snprintf(hex.data(), hex.size(), "\\u%04x", c);
+					out += hex.data();
 				}
 				else
 				{
